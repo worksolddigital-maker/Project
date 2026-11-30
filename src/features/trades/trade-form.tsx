@@ -13,6 +13,7 @@ import { useSaveStrategy, useSaveTrade, useUpdateSettings } from "@/lib/api/hook
 import { cn } from "@/lib/cn";
 import { dayKeyOf, todayKey, wallTimeOf, zonedWallTimeToIso } from "@/lib/domain/dates";
 import { centsToInput, currencySymbol, formatMoney, formatPct, parseMoneyToCents, parsePercent } from "@/lib/domain/money";
+import { STAKE_PCT_PRESETS, stakeFromPct } from "@/lib/domain/percent";
 import { checkDraftTrade } from "@/lib/domain/risk";
 import { findAsset, suggestedPayout } from "@/lib/domain/assets";
 import { computeProfitCents, EXPIRATION_PRESETS, normalizeAsset, returnPct } from "@/lib/domain/trade-calc";
@@ -39,7 +40,7 @@ interface FormState {
 
 const UNIT_SECONDS = { s: 1, m: 60, h: 3600 } as const;
 
-function initialState(trade: Trade | null, tz: string, defaults: { dayKey?: string; payout: number; last?: Trade }): FormState {
+function initialState(trade: Trade | null, tz: string, defaults: { dayKey?: string; payout: number; last?: Trade; stakeCents?: number }): FormState {
   if (trade) {
     const preset = EXPIRATION_PRESETS.some((p) => p.seconds === trade.expirationSeconds);
     return {
@@ -66,7 +67,7 @@ function initialState(trade: Trade | null, tz: string, defaults: { dayKey?: stri
     time: wallTimeOf(now, tz).slice(0, 5),
     asset: last?.asset ?? "",
     direction: "CALL",
-    stake: last ? centsToInput(last.stakeCents) : "",
+    stake: defaults.stakeCents ? centsToInput(defaults.stakeCents) : last ? centsToInput(last.stakeCents) : "",
     expiration: String(last?.expirationSeconds && EXPIRATION_PRESETS.some((p) => p.seconds === last.expirationSeconds) ? last.expirationSeconds : 60),
     customExpValue: "",
     customExpUnit: "m",
@@ -94,9 +95,17 @@ export function TradeFormModal({ open, onClose, trade, defaultDayKey }: TradeFor
   const saveStrategy = useSaveStrategy();
   // The provider remounts this component (new key) every time it opens, so the
   // initial state is always computed fresh for the trade being edited/created.
+  const balance = portfolio.balanceCents;
   const [form, setForm] = useState<FormState>(() =>
-    initialState(trade, tz, { dayKey: defaultDayKey, payout: settings.defaultPayoutPct, last: trades[0] }),
+    initialState(trade, tz, {
+      dayKey: defaultDayKey,
+      payout: settings.defaultPayoutPct,
+      last: trades[0],
+      // "Percentual" mode: the stake starts as the chosen % of the current balance.
+      stakeCents: settings.stakeMode === "percentual" && settings.stakePct ? stakeFromPct(balance, settings.stakePct) : undefined,
+    }),
   );
+  const [customPct, setCustomPct] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [newStrategy, setNewStrategy] = useState<string | null>(null);
@@ -399,6 +408,62 @@ export function TradeFormModal({ open, onClose, trade, defaultDayKey }: TradeFor
             )}
           </Field>
         </div>
+
+        {!trade && balance > 0 && (
+          <div className="rounded-xl border border-line bg-white/[0.02] px-3.5 py-3" data-testid="stake-percent">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-muted">
+                Entrada em % da banca <span className="text-subtle">· saldo {formatMoney(balance, cur)}</span>
+              </p>
+              {stakeCents && balance > 0 ? (
+                <p className="num text-xs text-subtle">
+                  Atual: <span className={cn("font-semibold", stakeCents / balance > 0.05 ? "text-warn" : "text-fg")}>{formatPct((stakeCents / balance) * 100, { digits: 2 })}</span> da banca
+                </p>
+              ) : null}
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              {STAKE_PCT_PRESETS.map((pct) => {
+                const v = stakeFromPct(balance, pct);
+                const active = stakeCents === v;
+                return (
+                  <button
+                    key={pct}
+                    type="button"
+                    onClick={() => {
+                      set("stake", centsToInput(v));
+                      setCustomPct("");
+                    }}
+                    aria-pressed={active}
+                    title={formatMoney(v, cur)}
+                    data-testid={`stake-pct-${pct}`}
+                    className={cn(
+                      "focus-ring h-8 rounded-lg border px-2.5 text-xs font-semibold transition-colors",
+                      active ? "border-white/25 bg-white/[0.1] text-fg" : "border-line text-muted hover:border-line-strong hover:text-fg",
+                      pct > 5 && !active && "text-warn/80",
+                    )}
+                  >
+                    {pct}%
+                  </button>
+                );
+              })}
+              <div className="w-24">
+                <Input
+                  aria-label="Outra porcentagem da banca"
+                  inputMode="decimal"
+                  suffix="%"
+                  placeholder="outro"
+                  value={customPct}
+                  data-testid="stake-pct-custom"
+                  onChange={(e) => {
+                    setCustomPct(e.target.value);
+                    const pct = parsePercent(e.target.value);
+                    if (pct && pct > 0 && pct <= 100) set("stake", centsToInput(stakeFromPct(balance, pct)));
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+        )}
 
         {form.expiration === "custom" && (
           <div className="grid grid-cols-2 gap-3 sm:w-1/2">

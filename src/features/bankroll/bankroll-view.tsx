@@ -13,6 +13,7 @@ import { StatCard, StatGrid } from "@/components/ui/stat-card";
 import { useToast } from "@/components/ui/toast";
 import { equitySeries } from "@/features/analytics/series";
 import { SettingsFieldsForm } from "@/features/settings/settings-fields";
+import { PercentPanel } from "./percent-panel";
 import { MoneyText } from "@/features/trades/trade-bits";
 import { useReadyData } from "@/hooks/app-data";
 import { ApiClientError } from "@/lib/api/client";
@@ -198,6 +199,7 @@ function BankrollContent() {
       </p>
 
       <RevealGroup className="mt-4 grid gap-4 xl:grid-cols-3">
+        <PercentPanel data-reveal className="xl:col-span-3" />
         <Panel data-reveal className="xl:col-span-2" title="Parâmetros da banca" subtitle="Deixe em branco para desativar um limite. Os mesmos valores aparecem em Risco e Metas.">
           <SettingsFieldsForm
             testId="bank-settings"

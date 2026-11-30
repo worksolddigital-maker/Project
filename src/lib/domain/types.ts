@@ -96,6 +96,10 @@ export interface Strategy {
   createdAt: string;
 }
 
+/** How the trade form suggests the stake: last trade's value, or a % of the balance. */
+export const STAKE_MODES = ["fixo", "percentual"] as const;
+export type StakeMode = (typeof STAKE_MODES)[number];
+
 export interface UserSettings {
   currency: Currency;
   timezone: string;
@@ -105,6 +109,13 @@ export interface UserSettings {
   riskPerTradePct: number | null;
   dailyLossLimitCents: number | null;
   dailyProfitGoalCents: number | null;
+  /** When set, the daily loss limit is this % of the balance at the start of the day. */
+  dailyLossLimitPct: number | null;
+  /** When set, the daily goal is this % of the balance at the start of the day. */
+  dailyProfitGoalPct: number | null;
+  stakeMode: StakeMode;
+  /** Stake suggested in "percentual" mode, as % of the current balance. */
+  stakePct: number | null;
   weeklyProfitGoalCents: number | null;
   monthlyProfitGoalCents: number | null;
   maxTradesPerDay: number | null;
@@ -125,6 +136,10 @@ export const DEFAULT_SETTINGS: UserSettings = {
   riskPerTradePct: null,
   dailyLossLimitCents: null,
   dailyProfitGoalCents: null,
+  dailyLossLimitPct: null,
+  dailyProfitGoalPct: null,
+  stakeMode: "fixo",
+  stakePct: null,
   weeklyProfitGoalCents: null,
   monthlyProfitGoalCents: null,
   maxTradesPerDay: null,

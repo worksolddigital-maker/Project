@@ -18,6 +18,10 @@ const FIELD_LABELS: Record<string, string> = {
   currency: "moeda",
   timezone: "fuso horário",
   assetPrefs: "payouts dos ativos",
+  dailyLossLimitPct: "limite diário de perda (%)",
+  dailyProfitGoalPct: "meta diária (%)",
+  stakeMode: "modo da entrada",
+  stakePct: "entrada em % da banca",
 };
 
 export type EventTone = "pos" | "neg" | "warn" | "neutral";

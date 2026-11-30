@@ -8,6 +8,7 @@ import { createCash, createJournal, createStrategy, getSettings, listCash, listJ
 import { createTrade, deleteTrade, listTrades, updateTrade } from "@/server/repositories/trades";
 import { assertPassword, authenticate, changePassword, registerUser } from "@/server/repositories/users";
 import { exportBackup, restoreBackup } from "@/server/services/backup";
+import { backupSchema } from "@/lib/validation/schemas";
 import { buildTradesCsv, buildWorkbook } from "@/lib/reports/export-builders";
 import { commitImport, parseImportFile } from "@/server/services/import";
 
@@ -189,5 +190,16 @@ describe("backup", () => {
     expect((await getSettings(db, bob)).initialCapitalCents).toBe(100000);
     // Source account untouched
     expect(await listTrades(db, alice)).toHaveLength(2);
+  });
+});
+
+describe("percentage management settings", () => {
+  it("saves % limits and stake mode, and restores old backups without them", async () => {
+    const s = await updateSettings(db, bob, { dailyLossLimitCents: null, dailyLossLimitPct: 3, stakeMode: "percentual", stakePct: 2 });
+    expect(s).toMatchObject({ dailyLossLimitCents: null, dailyLossLimitPct: 3, stakeMode: "percentual", stakePct: 2 });
+    const backup = JSON.parse(JSON.stringify(await exportBackup(db, bob)));
+    for (const k of ["dailyLossLimitPct", "dailyProfitGoalPct", "stakeMode", "stakePct"]) delete backup.settings[k];
+    const parsed = backupSchema.parse(backup);
+    expect(parsed.settings).toMatchObject({ stakeMode: "fixo", stakePct: null, dailyLossLimitPct: null });
   });
 });

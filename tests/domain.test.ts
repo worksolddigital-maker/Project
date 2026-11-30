@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ASSET_CATALOG, EMPTY_ASSET_PREFS, findAsset, suggestedPayout } from "@/lib/domain/assets";
+import { drawdownAfterLosses, stakeFromPct, withPercentLimits } from "@/lib/domain/percent";
+import { DEFAULT_SETTINGS } from "@/lib/domain/types";
 import { passwordContainsName } from "@/lib/security";
 import { passwordSchema } from "@/lib/validation/schemas";
 import {
@@ -434,5 +436,30 @@ describe("password policy", () => {
     expect(passwordContainsName("Painel2026ok", "João da Silva")).toBe(false);
     // Short name parts (e.g. "da") are ignored.
     expect(passwordContainsName("Dados2026Ok", "Ana da Luz")).toBe(false);
+  });
+});
+
+describe("percentage money management", () => {
+  it("computes stakes from the balance", () => {
+    expect(stakeFromPct(219770, 1)).toBe(2198);
+    expect(stakeFromPct(219770, 5)).toBe(10989);
+    expect(stakeFromPct(0, 5)).toBe(0);
+    expect(stakeFromPct(-500, 5)).toBe(0);
+  });
+
+  it("turns % limits into money from the start-of-day balance", () => {
+    const s = { ...DEFAULT_SETTINGS, dailyLossLimitCents: 5000, dailyLossLimitPct: 5, dailyProfitGoalCents: 3000, dailyProfitGoalPct: null };
+    const eff = withPercentLimits(s, 200000);
+    expect(eff.dailyLossLimitCents).toBe(10000); // % wins over the money value
+    expect(eff.dailyProfitGoalCents).toBe(3000);
+    expect(withPercentLimits({ ...s, dailyProfitGoalPct: 2 }, 200000).dailyProfitGoalCents).toBe(4000);
+    // Without a positive balance the % limit is off instead of zero.
+    expect(withPercentLimits(s, 0).dailyLossLimitCents).toBeNull();
+  });
+
+  it("shows what a losing streak costs at each percentage", () => {
+    expect(drawdownAfterLosses(1, 5)).toBeCloseTo(4.9, 1);
+    expect(drawdownAfterLosses(10, 5)).toBeCloseTo(40.95, 2);
+    expect(drawdownAfterLosses(2, 10)).toBeCloseTo(18.29, 2);
   });
 });

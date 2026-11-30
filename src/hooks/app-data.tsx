@@ -5,6 +5,7 @@ import { usePolled } from "@/hooks/use-client-store";
 import { useCash, useJournal, useMe, useSettings, useStrategies, useTrades } from "@/lib/api/hooks";
 import { buildPortfolio, NO_STRATEGY_KEY, type Portfolio } from "@/lib/domain/analytics";
 import { todayKey } from "@/lib/domain/dates";
+import { withPercentLimits } from "@/lib/domain/percent";
 import { computeRiskMetrics, evaluateAlerts, type RiskAlert, type RiskMetrics } from "@/lib/domain/risk";
 import type { CashMovement, JournalEntry, PublicUser, Strategy, Trade, UserSettings } from "@/lib/domain/types";
 
@@ -13,7 +14,10 @@ export interface AppData {
   error: Error | null;
   refetch: () => void;
   user: PublicUser | undefined;
+  /** Settings in effect today: limits set as % of the bankroll are already converted to money. */
   settings: UserSettings | undefined;
+  /** Settings exactly as saved (for the forms that edit them). */
+  rawSettings: UserSettings | undefined;
   trades: Trade[];
   cash: CashMovement[];
   strategies: Strategy[];
@@ -39,24 +43,28 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const strategiesQ = useStrategies();
   const journalQ = useJournal();
 
-  const settings = settingsQ.data;
+  const rawSettings = settingsQ.data;
   const trades = tradesQ.data ?? EMPTY;
   const cash = cashQ.data ?? EMPTY;
   const strategies = strategiesQ.data ?? EMPTY;
   const journal = journalQ.data ?? EMPTY;
-  const tz = settings?.timezone ?? "America/Sao_Paulo";
+  const tz = rawSettings?.timezone ?? "America/Sao_Paulo";
 
   // Re-evaluate "today" when the calendar day changes in the user's timezone.
   // The server snapshot is empty: "now" must not be read during prerendering.
   const readDay = useCallback(() => todayKey(tz), [tz]);
   const day = usePolled(readDay, 30_000, "");
 
-  const ready = !!settings && !!tradesQ.data && !!cashQ.data && !!strategiesQ.data;
+  const ready = !!rawSettings && !!tradesQ.data && !!cashQ.data && !!strategiesQ.data;
 
   const portfolio = useMemo(
-    () => (ready && settings ? buildPortfolio({ trades, cash, settings, now: new Date() }) : null),
+    () => (ready && rawSettings ? buildPortfolio({ trades, cash, settings: rawSettings, now: new Date() }) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [ready, trades, cash, settings, day],
+    [ready, trades, cash, rawSettings, day],
+  );
+  const settings = useMemo(
+    () => (rawSettings && portfolio ? withPercentLimits(rawSettings, portfolio.todayStartBalanceCents) : rawSettings),
+    [rawSettings, portfolio],
   );
   const risk = useMemo(() => (portfolio && settings ? computeRiskMetrics(portfolio, settings) : null), [portfolio, settings]);
   const alerts = useMemo(
@@ -80,6 +88,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       },
       user: me.data,
       settings,
+      rawSettings,
       trades,
       cash,
       strategies,
@@ -95,7 +104,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       journalLoading: journalQ.isPending,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [ready, error, me.data, settings, trades, cash, strategies, journal, portfolio, risk, alerts, strategyMap, journalQ.isPending],
+    [ready, error, me.data, settings, rawSettings, trades, cash, strategies, journal, portfolio, risk, alerts, strategyMap, journalQ.isPending],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
@@ -111,5 +120,5 @@ export function useAppData(): AppData {
 export function useReadyData() {
   const d = useAppData();
   if (!d.ready || !d.settings || !d.portfolio || !d.risk) throw new Error("Data not ready");
-  return d as AppData & { settings: UserSettings; portfolio: Portfolio; risk: RiskMetrics };
+  return d as AppData & { settings: UserSettings; rawSettings: UserSettings; portfolio: Portfolio; risk: RiskMetrics };
 }

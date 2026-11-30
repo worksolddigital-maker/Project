@@ -16,6 +16,7 @@ import {
   EMOTIONS,
   PLAN_ADHERENCE,
   TRADE_RESULTS,
+  STAKE_MODES,
 } from "@/lib/domain/types";
 
 const MAX_CENTS = 100_000_000_000;
@@ -167,6 +168,10 @@ export const settingsSchema = z.object({
   riskPerTradePct: nullablePct("Risco por operação"),
   dailyLossLimitCents: nullablePositiveCents("Limite diário de perda"),
   dailyProfitGoalCents: nullablePositiveCents("Meta diária"),
+  dailyLossLimitPct: nullablePct("Limite diário de perda"),
+  dailyProfitGoalPct: nullablePct("Meta diária", 1000),
+  stakeMode: z.enum(STAKE_MODES),
+  stakePct: nullablePct("Entrada por operação"),
   weeklyProfitGoalCents: nullablePositiveCents("Meta semanal"),
   monthlyProfitGoalCents: nullablePositiveCents("Meta mensal"),
   maxTradesPerDay: nullableCount("Máximo de operações por dia", 1000),
@@ -238,7 +243,13 @@ export const backupSchema = z.object({
   format: z.literal(BACKUP_FORMAT),
   version: z.literal(1),
   exportedAt: z.string(),
-  settings: settingsSchema,
+  // Backups made before percentage management existed still restore.
+  settings: settingsSchema.extend({
+    dailyLossLimitPct: settingsSchema.shape.dailyLossLimitPct.default(null),
+    dailyProfitGoalPct: settingsSchema.shape.dailyProfitGoalPct.default(null),
+    stakeMode: settingsSchema.shape.stakeMode.default("fixo"),
+    stakePct: settingsSchema.shape.stakePct.default(null),
+  }),
   strategies: z.array(
     z.object({ id: z.uuid(), name: z.string().min(1).max(60), description: z.string().max(500), createdAt: z.string() }),
   ),

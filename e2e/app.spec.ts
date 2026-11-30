@@ -401,3 +401,39 @@ test("academia de velas: 3D, leitura automática, padrões, horários e plano de
   await expect(page.getByTestId("quiz")).toContainText("Pergunta 2 de 8");
   expect(errors).toEqual([]);
 });
+
+test("gestão por porcentagem: entrada em % da banca e limite diário em %", async ({ page }) => {
+  const errors = trackErrors(page);
+  await register(page, uniqueEmail("percentual"));
+  await page.goto("/banca");
+  const form = page.getByTestId("bank-settings");
+  await form.locator('input[name="initialCapitalCents"]').fill("1000");
+  // Daily loss limit as 5% of the balance at the start of the day.
+  await form.getByTestId("dailyLossLimitCents-unit-pct").click();
+  await form.locator('input[name="dailyLossLimitCents"]').fill("5");
+  await form.getByRole("button", { name: "Salvar parâmetros" }).click();
+  await expect(page.getByText("Parâmetros salvos")).toBeVisible();
+  await expect(form).toContainText("= R$ 50,00 hoje");
+
+  // Default stake: 2% of the bankroll.
+  const panel = page.getByTestId("percent-panel");
+  await panel.getByRole("radio", { name: "% da banca" }).click();
+  await panel.getByTestId("default-pct-2").click();
+  await panel.getByTestId("percent-save").click();
+  await expect(page.getByText("Gestão salva")).toBeVisible();
+  await expect(page.getByTestId("percent-table")).toContainText("R$ 100,00");
+
+  await page.getByTestId("new-trade").click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.locator('input[name="stake"]')).toHaveValue("20,00");
+  await dialog.getByTestId("stake-pct-5").click();
+  await expect(dialog.locator('input[name="stake"]')).toHaveValue("50,00");
+  await dialog.getByTestId("stake-pct-custom").fill("1,5");
+  await expect(dialog.locator('input[name="stake"]')).toHaveValue("15,00");
+  await dialog.getByRole("button", { name: "Cancelar" }).click();
+
+  // The % limit feeds risk like a money limit.
+  await page.goto("/risco");
+  await expect(page.getByTestId("risk-loss-used")).toContainText("R$ 50,00");
+  expect(errors).toEqual([]);
+});
