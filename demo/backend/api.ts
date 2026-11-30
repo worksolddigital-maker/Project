@@ -81,17 +81,17 @@ export async function hashPassword(password: string, salt: string): Promise<stri
   return String(h);
 }
 
+/** "Manter conectado" (the default): only 30 days without opening it end the session. */
+const REMEMBER_MS = SECURITY_POLICY.rememberDays * 86_400_000;
 const IDLE_MS = SECURITY_POLICY.idleMinutes * 60_000;
-const SESSION_MS = SECURITY_POLICY.sessionDays * 86_400_000;
 const AUDIT_CAP = 400;
 
-/** Signed-in account; ends the session after the same idle/absolute limits as the server. */
+/** Signed-in account; the session renews on every use and ends after 30 days unused (2 h without "manter conectado") or "Sair". */
 function requireAccount(s: DemoState): Account {
   const a = s.accounts.find((x) => x.id === s.session) ?? fail(401, "Sessão expirada. Entre novamente.");
   const now = Date.now();
   const seen = s.sessionLastSeenAt ? Date.parse(s.sessionLastSeenAt) : now;
-  const started = s.sessionStartedAt ? Date.parse(s.sessionStartedAt) : now;
-  if (now - seen > IDLE_MS || now - started > SESSION_MS) {
+  if (now - seen > (s.sessionPersistent === false ? IDLE_MS : REMEMBER_MS)) {
     mutate((st) => endSession(st));
     fail(401, "Sessão expirada. Entre novamente.");
   }
@@ -107,8 +107,9 @@ function requireAccount(s: DemoState): Account {
 
 const newFingerprint = () => uuid().replace(/-/g, "").slice(0, 16);
 
-export function startSession(st: DemoState, accountId: string) {
+export function startSession(st: DemoState, accountId: string, persistent = true) {
   st.session = accountId;
+  st.sessionPersistent = persistent;
   st.sessionId = newFingerprint();
   st.sessionStartedAt = st.sessionLastSeenAt = nowIso();
 }
@@ -118,6 +119,7 @@ function endSession(st: DemoState) {
   st.sessionId = undefined;
   st.sessionStartedAt = undefined;
   st.sessionLastSeenAt = undefined;
+  st.sessionPersistent = undefined;
 }
 
 /** Appends to the account's activity/security log (kept to the latest AUDIT_CAP events). */
@@ -301,7 +303,7 @@ export async function handleRequest(path: string, init: Init = {}): Promise<unkn
         a.failedLoginCount = 0;
         a.lockedUntil = null;
         a.lastLoginAt = nowIso();
-        startSession(st, a.id);
+        startSession(st, a.id, input.remember);
         audit(st, a.id, "auth.login");
       });
       return { user: publicUser(a) };
@@ -363,6 +365,7 @@ export async function handleRequest(path: string, init: Init = {}): Promise<unkn
         createdAt: st.sessionStartedAt ?? nowIso(),
         lastSeenAt: st.sessionLastSeenAt ?? nowIso(),
         current: true,
+        persistent: st.sessionPersistent !== false,
       };
       return { sessions: [session] };
     }

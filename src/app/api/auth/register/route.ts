@@ -11,6 +11,7 @@ export const POST = route(async (request) => {
   if (!limit.ok) throw new ApiError(429, `Muitas tentativas. Tente novamente em ${limit.retryAfterSec}s.`);
   const input = await readJson(request, registerSchema);
   const user = await registerUser(await getDb(), input, ip);
-  await createSession(user.id, request.headers.get("user-agent") ?? "", ip);
+  // A new account stays signed in on this device (same as "manter conectado").
+  await createSession(user.id, request.headers.get("user-agent") ?? "", ip, true);
   return json({ user }, { status: 201 });
 });

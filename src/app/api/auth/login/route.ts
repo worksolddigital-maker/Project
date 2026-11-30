@@ -14,6 +14,6 @@ export const POST = route(async (request) => {
   if (!limit.ok) throw new ApiError(429, `Muitas tentativas deste dispositivo. Aguarde ${Math.ceil(limit.retryAfterSec / 60)} min.`);
   const user = await authenticate(await getDb(), input.email, input.password, ip);
   resetRateLimit(key);
-  await createSession(user.id, request.headers.get("user-agent") ?? "", ip);
+  await createSession(user.id, request.headers.get("user-agent") ?? "", ip, input.remember);
   return json({ user });
 });

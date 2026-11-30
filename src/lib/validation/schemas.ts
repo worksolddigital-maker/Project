@@ -66,6 +66,8 @@ export const registerSchema = z.object({
 export const loginSchema = z.object({
   email: emailSchema,
   password: z.string().min(1, { error: "Informe a senha." }).max(128),
+  /** "Manter conectado por 30 dias". */
+  remember: z.boolean().default(true),
 });
 
 export const profileSchema = z.object({

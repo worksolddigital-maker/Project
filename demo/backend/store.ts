@@ -30,6 +30,8 @@ export interface DemoState {
   sessionLastSeenAt?: string;
   /** Short fingerprint shown in the sessions list. */
   sessionId?: string;
+  /** "Manter conectado" (default). `false`: the session ends after the idle limit. */
+  sessionPersistent?: boolean;
   accounts: Account[];
   settings: Record<string, UserSettings>;
   trades: Owned<Trade>[];
@@ -77,21 +79,95 @@ function isState(v: unknown): v is DemoState {
   return !!s && s.version === 1 && Array.isArray(s.accounts) && Array.isArray(s.trades) && typeof s.settings === "object";
 }
 
+function parseState(json: string | null | undefined): DemoState | null {
+  if (!json) return null;
+  try {
+    const parsed = JSON.parse(json);
+    return isState(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Joins data saved while the account store was unreachable into the account
+ * store's state. Accounts with the same e-mail are the same person: their
+ * records move to the existing account instead of creating a duplicate.
+ */
+export function mergeStates(primary: DemoState, extra: DemoState): DemoState {
+  const out = JSON.parse(JSON.stringify(primary)) as DemoState;
+  const idMap = new Map<string, string>();
+  for (const a of extra.accounts) {
+    const same = out.accounts.find((x) => x.id === a.id) ?? out.accounts.find((x) => x.email.toLowerCase() === a.email.toLowerCase());
+    if (same) {
+      idMap.set(a.id, same.id);
+      continue;
+    }
+    out.accounts.push(a);
+    idMap.set(a.id, a.id);
+    if (extra.settings[a.id]) out.settings[a.id] = extra.settings[a.id];
+  }
+  const owned = <T extends { id: string; accountId: string }>(base: T[] | undefined, more: T[] | undefined): T[] => {
+    const ids = new Set((base ?? []).map((x) => x.id));
+    return [...(base ?? []), ...(more ?? []).filter((x) => !ids.has(x.id)).map((x) => ({ ...x, accountId: idMap.get(x.accountId) ?? x.accountId }))];
+  };
+  out.trades = owned(out.trades, extra.trades);
+  out.cash = owned(out.cash, extra.cash);
+  out.strategies = owned(out.strategies, extra.strategies);
+  out.journal = owned(out.journal, extra.journal);
+  out.sheets = owned(out.sheets, extra.sheets);
+  out.audit = owned(out.audit, extra.audit);
+  for (const [accountId, lessons] of Object.entries(extra.progress ?? {})) {
+    const target = idMap.get(accountId) ?? accountId;
+    out.progress = { ...(out.progress ?? {}), [target]: { ...lessons, ...(out.progress?.[target] ?? {}) } };
+  }
+  if (!out.session && extra.session && idMap.has(extra.session)) {
+    out.session = idMap.get(extra.session)!;
+    out.sessionId = extra.sessionId;
+    out.sessionStartedAt = extra.sessionStartedAt;
+    out.sessionLastSeenAt = extra.sessionLastSeenAt;
+    out.sessionPersistent = extra.sessionPersistent;
+  }
+  return out;
+}
+
+/** Why the screens may need to explain where the data is (null when all is fine). */
+export type StorageIssue = "blocked" | "viewer-without-cloud" | null;
+let storageIssue: StorageIssue = null;
+export const getStorageIssue = () => storageIssue;
+
 /** Loads saved data once; every API call awaits this. */
 export function initStore(): Promise<void> {
   if (!ready) {
     ready = (async () => {
-      const { persistence: p, json, warning } = await openPersistence();
-      persistence = p;
-      if (json) {
-        try {
-          const parsed = JSON.parse(json);
-          if (isState(parsed)) state = parsed;
-        } catch {
-          notify("Os dados salvos estavam ilegíveis e foram ignorados.", "warning");
+      const opened = await openPersistence();
+      persistence = opened.persistence;
+      const cloud = parseState(opened.cloudJson);
+      const local = parseState(opened.local?.state);
+      if (opened.cloudJson && !cloud) notify("Os dados salvos estavam ilegíveis e foram ignorados.", "warning");
+
+      if (opened.persistence.mode === "cloud") {
+        const copy = opened.local;
+        if (local && copy?.pending && local.accounts.length) {
+          // Changes that had not reached the account yet (page closed mid-save, store unreachable).
+          // If nothing else was saved since, the browser copy is simply the newer state;
+          // otherwise both are joined, the same e-mail being the same person.
+          state = copy.base !== undefined && copy.base === opened.cloudRev ? local : cloud ? mergeStates(cloud, local) : local;
+          void flush();
+        } else if (local && !cloud && local.accounts.length) {
+          // The store reports nothing saved although this browser saved there: restore, never lose.
+          state = local;
+          void flush();
+        } else if (cloud) {
+          state = cloud;
         }
+      } else if (local) {
+        state = local;
       }
-      if (warning) notify(warning, "warning");
+
+      if (opened.cloudFailed && !local) storageIssue = "blocked";
+      else if (opened.viewerWithoutCloud) storageIssue = "viewer-without-cloud";
+      if (opened.warning) notify(opened.warning, "warning");
     })();
   }
   return ready;
@@ -121,7 +197,9 @@ async function flush() {
     notify(
       code === "quota_exceeded"
         ? "O espaço de armazenamento da demo acabou. Exclua operações ou apague os dados da demo."
-        : "Não foi possível salvar as últimas alterações. Elas continuam na tela até você fechar a página.",
+        : persistence.mode === "cloud"
+          ? "Não foi possível salvar na sua conta Claude agora. As alterações ficaram guardadas neste navegador e serão enviadas na próxima visita."
+          : "Não foi possível salvar as últimas alterações. Elas continuam na tela até você fechar a página.",
       "error",
     );
   } finally {
@@ -130,9 +208,11 @@ async function flush() {
   }
 }
 
-/** Applies a change and schedules a coalesced save. */
+/** Applies a change, keeps it in this browser at once and schedules a coalesced save. */
 export function mutate(fn: (s: DemoState) => void) {
   fn(state);
+  // Closing or reloading right after signing up must not lose the account.
+  persistence?.stash(JSON.stringify(state));
   if (timer) window.clearTimeout(timer);
   setStatus("saving");
   timer = window.setTimeout(() => {

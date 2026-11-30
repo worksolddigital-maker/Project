@@ -95,7 +95,7 @@ function SessionsPanel() {
   return (
     <Panel
       title="Sessões ativas"
-      subtitle={`Encerradas automaticamente após ${SECURITY_POLICY.idleMinutes / 60} h sem uso ou ${SECURITY_POLICY.sessionDays} dias após a entrada.`}
+      subtitle={`Com "manter conectado", a sessão dura ${SECURITY_POLICY.rememberDays} dias; sem ela, termina após ${SECURITY_POLICY.idleMinutes / 60} h sem uso.`}
       actions={
         <Button size="sm" variant="secondary" icon={<LogOut className="size-3.5" />} onClick={() => end("others")} disabled={!others || revoke.isPending}>
           Encerrar as outras
@@ -113,6 +113,7 @@ function SessionsPanel() {
                 <p className="flex flex-wrap items-center gap-2 text-[13px] text-fg">
                   {describeUserAgent(s.userAgent)}
                   {s.current && <Badge tone="pos">Este dispositivo</Badge>}
+                  {s.persistent && <Badge tone="neutral">Mantida conectada</Badge>}
                 </p>
                 <p className="text-xs text-muted">
                   {s.ip && <span className="mono">{s.ip} · </span>}
@@ -195,7 +196,7 @@ function SecurityContent() {
               {[
                 `Senha com no mínimo ${SECURITY_POLICY.minPasswordLength} caracteres, maiúsculas, minúsculas e números, guardada apenas como hash (scrypt).`,
                 `Bloqueio de ${SECURITY_POLICY.lockMinutes} minutos após ${SECURITY_POLICY.maxFailedLogins} senhas incorretas seguidas, além de limite de tentativas por dispositivo.`,
-                `Sessão encerrada após ${SECURITY_POLICY.idleMinutes / 60} h sem uso e, no máximo, ${SECURITY_POLICY.sessionDays} dias após a entrada.`,
+                `Sessão encerrada após ${SECURITY_POLICY.idleMinutes / 60} h sem uso (ou ${SECURITY_POLICY.rememberDays} dias com "manter conectado"), e o botão Sair encerra na hora.`,
                 "Excluir todas as operações, restaurar backup e excluir a conta exigem a sua senha novamente.",
                 "Trocar a senha encerra as sessões em outros dispositivos.",
                 "Todas as alterações de dados ficam registradas no Monitoramento.",

@@ -7,6 +7,8 @@ export const SECURITY_POLICY = {
   idleMinutes: 120,
   /** ...and in any case this many days after sign-in. */
   sessionDays: 7,
+  /** "Manter conectado": the session lasts this many days and survives closing the browser. */
+  rememberDays: 30,
   minPasswordLength: 10,
 };
 
@@ -28,6 +30,8 @@ export interface SessionInfo {
   createdAt: string;
   lastSeenAt: string;
   current: boolean;
+  /** "Manter conectado": lasts SECURITY_POLICY.rememberDays without the idle limit. */
+  persistent: boolean;
 }
 
 export const AUDIT_ACTIONS = {

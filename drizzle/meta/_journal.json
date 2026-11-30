@@ -36,6 +36,13 @@
       "when": 1796066458635,
       "tag": "0004_learning_hub",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796071540983,
+      "tag": "0005_remember_sessions",
+      "breakpoints": true
     }
   ]
 }

@@ -21,7 +21,7 @@ import { SecurityView } from "@/features/security/security-view";
 import { SettingsView } from "@/features/settings/settings-view";
 import { StatsView } from "@/features/stats/stats-view";
 import { OperationsView } from "@/features/trades/operations-view";
-import { getState, initStore } from "./backend/store";
+import { getState, getStorageIssue, initStore } from "./backend/store";
 import { DemoNotices } from "./demo-notices";
 import { navigate, useRoute } from "./router";
 
@@ -46,12 +46,60 @@ const SCREENS: Record<string, () => ReactNode> = {
 };
 
 function Boot() {
+  // After a few seconds, say what is being waited for (slow phones, slow viewer).
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setSlow(true), 4000);
+    return () => window.clearTimeout(t);
+  }, []);
   return (
     <div className="relative z-10 grid min-h-dvh place-items-center">
       <div className="flex flex-col items-center gap-4 text-center">
         <LogoMark className="size-11" />
         <p className="text-sm text-muted">Carregando seus dados…</p>
+        {slow && <p className="max-w-xs text-xs text-subtle">Buscando sua conta salva. Isso pode levar alguns segundos no celular.</p>}
       </div>
+    </div>
+  );
+}
+
+/** The account store answered but could not be read: starting empty would look like the account vanished. */
+function Blocked() {
+  return (
+    <div className="relative z-10 grid min-h-dvh place-items-center px-4">
+      <div className="glass max-w-sm rounded-2xl p-6 text-center" data-testid="storage-blocked">
+        <LogoMark className="mx-auto size-10" />
+        <p className="mt-4 text-base font-semibold text-fg">Não foi possível carregar sua conta agora</p>
+        <p className="mt-2 text-sm text-muted">Seus dados continuam salvos. A conexão com o armazenamento falhou; tente de novo em instantes.</p>
+        <button type="button" onClick={() => window.location.reload()} className="focus-ring mt-5 h-10 rounded-lg bg-fg px-4 text-sm font-semibold text-[#07080a]">
+          Tentar de novo
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** On the sign-in screens: where this copy keeps the account, so it is not lost by surprise. */
+function StorageNote() {
+  const issue = getStorageIssue();
+  const fromFile = window.location.protocol === "file:" || !window.claude;
+  if (!issue && !fromFile) return null;
+  return (
+    <div
+      className="no-print relative z-[60] mx-3 mt-3 rounded-xl border border-warn/30 bg-[#16130b]/95 px-4 py-3 text-xs leading-relaxed text-muted shadow-lg backdrop-blur sm:fixed sm:top-3 sm:left-1/2 sm:mx-0 sm:mt-0 sm:w-[min(560px,calc(100vw-24px))] sm:-translate-x-1/2"
+      data-testid="storage-note"
+    >
+      {issue === "viewer-without-cloud" ? (
+        <>
+          <strong className="text-warn">Aqui a conta fica só neste aparelho.</strong> Este aplicativo não liberou o armazenamento da sua conta Claude. Para usar a conta salva, abra o link pelo
+          navegador (claude.ai).
+        </>
+      ) : (
+        <>
+          <strong className="text-warn">Sua conta fica salva neste navegador.</strong> Abra sempre o mesmo arquivo no mesmo navegador. No iPhone, a pré-visualização do Arquivos e do WhatsApp não
+          guarda nada: use o link do Claude, que salva a conta na sua conta Claude.
+        </>
+      )}
     </div>
   );
 }
@@ -86,9 +134,16 @@ export function DemoApp() {
   }, [loaded, signedIn, isPublic, route]);
 
   if (!loaded) return <Boot />;
+  if (getStorageIssue() === "blocked") return <Blocked />;
 
   let content: ReactNode;
-  if (!signedIn) content = route === "login" ? <LoginForm /> : <RegisterForm />;
+  if (!signedIn)
+    content = (
+      <>
+        <StorageNote />
+        {route === "login" ? <LoginForm /> : <RegisterForm />}
+      </>
+    );
   else if (isPublic || !SCREENS[route]) content = <Boot />;
   else
     content = (

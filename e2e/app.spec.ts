@@ -240,6 +240,36 @@ test("dados persistem após recarregar, sair e entrar de novo; backup", async ({
   expect(backup.journal.length).toBe(1);
 });
 
+test("manter conectado: a conta continua aberta depois de fechar o navegador", async ({ page, browser }) => {
+  await page.goto("/login");
+  await expect(page.getByTestId("login-remember")).toBeChecked();
+  await login(page, email);
+  const cookie = (await page.context().cookies()).find((c) => c.name === "td_session");
+  expect(cookie!.expires * 1000 - Date.now()).toBeGreaterThan(29 * 86_400_000);
+
+  // A new browser with the saved cookies (closing and reopening) opens straight into the dashboard.
+  const reopened = await browser.newContext({ storageState: await page.context().storageState() });
+  const p2 = await reopened.newPage();
+  await p2.goto("/dashboard");
+  await expect(p2.getByTestId("kpi-balance")).toBeVisible();
+  await p2.goto("/seguranca");
+  await expect(p2.getByTestId("sessions-list")).toContainText("Mantida conectada");
+  await reopened.close();
+
+  // Unchecked: the cookie lives only until the browser closes.
+  const shared = await browser.newContext();
+  const p3 = await shared.newPage();
+  await p3.goto("/login");
+  await p3.fill('input[name="email"]', email);
+  await p3.fill('input[name="password"]', PASSWORD);
+  await p3.getByTestId("login-remember").uncheck();
+  await p3.click('[data-testid="login-submit"]');
+  await p3.waitForURL("**/dashboard");
+  const temp = (await shared.cookies()).find((c) => c.name === "td_session");
+  expect(temp!.expires).toBe(-1);
+  await shared.close();
+});
+
 test("isolamento: outro usuário não vê nem altera dados alheios", async ({ page, browser }) => {
   await login(page, email);
   const trades = await (await page.request.get("/api/trades")).json();

@@ -37,6 +37,7 @@ function PasswordInput(props: React.ComponentProps<typeof Input>) {
 export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(true);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -44,7 +45,7 @@ export function LoginForm() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
-    const parsed = loginSchema.safeParse({ email, password });
+    const parsed = loginSchema.safeParse({ email, password, remember });
     if (!parsed.success) return setErrors(fieldErrors(parsed.error));
     setErrors({});
     setLoading(true);
@@ -73,7 +74,21 @@ export function LoginForm() {
             <PasswordInput id={id} aria-describedby={d} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} invalid={!!errors.password} name="password" />
           )}
         </Field>
-        <Magnetic className="mt-2">
+        <label className="flex cursor-pointer items-start gap-2.5 text-[13px] text-muted select-none">
+          <input
+            type="checkbox"
+            checked={remember}
+            onChange={(e) => setRemember(e.target.checked)}
+            className="mt-0.5 size-4 shrink-0 accent-[var(--color-pos)]"
+            name="remember"
+            data-testid="login-remember"
+          />
+          <span>
+            Manter conectado por {SECURITY_POLICY.rememberDays} dias neste dispositivo
+            <span className="block text-xs text-subtle">Desmarque em computadores compartilhados: a sessão termina após {SECURITY_POLICY.idleMinutes / 60} h sem uso.</span>
+          </span>
+        </label>
+        <Magnetic className="mt-1">
           <Button type="submit" variant="primary" size="lg" className="w-full" loading={loading} data-testid="login-submit">
             Entrar no painel
           </Button>
