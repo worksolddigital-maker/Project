@@ -19,7 +19,7 @@ import { SettingsView } from "@/features/settings/settings-view";
 import { StatsView } from "@/features/stats/stats-view";
 import { OperationsView } from "@/features/trades/operations-view";
 import { getState, initStore } from "./backend/store";
-import { DemoDock } from "./demo-dock";
+import { DemoNotices } from "./demo-notices";
 import { navigate, useRoute } from "./router";
 
 const SCREENS: Record<string, () => ReactNode> = {
@@ -94,7 +94,7 @@ export function DemoApp() {
   return (
     <Providers key={generation}>
       {content}
-      <DemoDock key={`dock-${generation}`} signedIn={signedIn} />
+      <DemoNotices />
     </Providers>
   );
 }

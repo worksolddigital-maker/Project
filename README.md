@@ -104,7 +104,7 @@ A migração `0001_enable_rls` ativa **Row Level Security** em todas as tabelas 
 `npm run demo:build` gera **um único arquivo HTML** (`dist-demo/index.html`, ~2,4 MB) com o sistema inteiro rodando no navegador, sem servidor: as mesmas telas, validações e cálculos, com a API substituída por um motor local (`demo/`). Serve para testar e apresentar o painel.
 
 - Os dados ficam no navegador (ou, quando aberto dentro do visualizador do Claude, no armazenamento privado da conta de quem abre).
-- Há uma **conta de exemplo com dados fictícios**, claramente identificada, para explorar os gráficos. A senha dela (`Exemplo2026`) aparece no painel da demo, porque ações sensíveis pedem a senha também lá.
+- A demo abre direto no cadastro/login, sem painel próprio; só aparece um aviso no canto se algum dado não puder ser salvo.
 - Bloqueio por tentativas, registro de atividades e confirmação por senha funcionam como na versão instalada; como a demo roda em um único navegador, a lista de sessões mostra só a atual.
 - **Mercado ao vivo na demo:** a demo não tem servidor para consultar as fontes, então o build grava um retrato real das cotações e manchetes (`demo/market-snapshot.json`, com data e hora na tela) e a página avisa que ele não se atualiza. Dentro do Claude, "Explicar com IA" funciona usando a conta de quem abre a página.
 - `dist-demo/artifact.html` é a mesma página no formato usado para publicação como Artifact do Claude.
