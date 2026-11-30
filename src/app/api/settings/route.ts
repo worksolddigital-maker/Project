@@ -14,7 +14,8 @@ export const PATCH = route(async (request) => {
   const patch = await readJson(request, settingsUpdateSchema);
   const db = await getDb();
   const settings = await updateSettings(db, user.id, patch);
-  const fields = Object.keys(patch).filter((k) => k !== "reducedMotion" && k !== "smoothScroll");
+  // Interface preferences (motion, music) are not account changes worth logging.
+  const fields = Object.keys(patch).filter((k) => k !== "reducedMotion" && k !== "smoothScroll" && k !== "spotifyUri");
   if (fields.length) await logEvent(db, user.id, "settings.update", { fields }, clientIp(request));
   return json({ settings });
 });

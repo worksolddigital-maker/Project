@@ -42,7 +42,12 @@ import {
   parseMoneyToCents,
   parsePercent,
 } from "@/lib/domain/money";
-import { STAKE_PCT_PRESETS, stakeFromPct } from "@/lib/domain/percent";
+import {
+  ALL_PCTS,
+  pctTone,
+  STAKE_PCT_PRESETS,
+  stakeFromPct,
+} from "@/lib/domain/percent";
 import { checkDraftTrade } from "@/lib/domain/risk";
 import { findAsset, suggestedPayout } from "@/lib/domain/assets";
 import {
@@ -756,10 +761,67 @@ export function TradeFormModal({
               {pct}%
             </button>
           ))}
+          <select
+            aria-label="Escolher de 1% a 100% da banca"
+            value={
+              stakeUnit === "pct" &&
+              stakePct &&
+              Number.isInteger(stakePct) &&
+              stakePct <= 100
+                ? String(stakePct)
+                : ""
+            }
+            onChange={(e) => {
+              if (!e.target.value) return;
+              setStakeUnit("pct");
+              setStakePctText(e.target.value);
+              setErrors((x) => (x.stake ? { ...x, stake: "" } : x));
+            }}
+            data-testid="stake-pct-select"
+            className="focus-ring h-7 rounded-md border border-line bg-[#0b0e13] px-1.5 text-xs text-muted hover:text-fg"
+          >
+            <option value="">1% a 100%…</option>
+            {ALL_PCTS.map((n) => (
+              <option key={n} value={n}>
+                {n}%
+                {balance > 0
+                  ? ` = ${formatMoney(stakeFromPct(balance, n), cur)}`
+                  : ""}
+              </option>
+            ))}
+          </select>
           <span className="text-[11px] text-subtle">
             · banca {formatMoney(Math.max(0, balance), cur)}
           </span>
         </div>
+
+        {stakeUnit === "pct" && (
+          <label className="-mt-1 flex items-center gap-3 text-xs text-subtle">
+            <span className="shrink-0">1%</span>
+            <input
+              type="range"
+              min={1}
+              max={100}
+              step={1}
+              value={Math.min(100, Math.max(1, Math.round(stakePct ?? 1)))}
+              onChange={(e) => {
+                setStakePctText(e.target.value);
+                setErrors((x) => (x.stake ? { ...x, stake: "" } : x));
+              }}
+              aria-label="Arraste para escolher de 1% a 100% da banca"
+              data-testid="stake-pct-range"
+              className={cn(
+                "w-full",
+                pctTone(stakePct ?? 1) === "danger"
+                  ? "accent-[var(--color-neg)]"
+                  : pctTone(stakePct ?? 1) === "warn"
+                    ? "accent-[var(--color-warn)]"
+                    : "accent-[var(--color-pos)]",
+              )}
+            />
+            <span className="shrink-0">100%</span>
+          </label>
+        )}
 
         {stakeUnit === "pct" && balance <= 0 && (
           <div

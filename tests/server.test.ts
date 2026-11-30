@@ -8,7 +8,8 @@ import { createCash, createJournal, createStrategy, getSettings, listCash, listJ
 import { createTrade, deleteTrade, listTrades, updateTrade } from "@/server/repositories/trades";
 import { assertPassword, authenticate, changePassword, registerUser } from "@/server/repositories/users";
 import { exportBackup, restoreBackup } from "@/server/services/backup";
-import { backupSchema } from "@/lib/validation/schemas";
+import { backupSchema, lessonProgressSchema, settingsUpdateSchema, sheetCreateSchema } from "@/lib/validation/schemas";
+import { createSheet, deleteSheet, getCourseProgress, getSheet, listSheets, setLessonProgress, updateSheet } from "@/server/repositories/learning";
 import { buildTradesCsv, buildWorkbook } from "@/lib/reports/export-builders";
 import { commitImport, parseImportFile } from "@/server/services/import";
 
@@ -201,5 +202,36 @@ describe("percentage management settings", () => {
     for (const k of ["dailyLossLimitPct", "dailyProfitGoalPct", "stakeMode", "stakePct"]) delete backup.settings[k];
     const parsed = backupSchema.parse(backup);
     expect(parsed.settings).toMatchObject({ stakeMode: "fixo", stakePct: null, dailyLossLimitPct: null });
+  });
+});
+
+describe("learning hub", () => {
+  it("records course progress per user and rejects unknown lessons", async () => {
+    const p = await setLessonProgress(db, alice, { lessonId: "fundamentos-o-que-e", completed: true, score: 2 });
+    expect(p["fundamentos-o-que-e"]).toMatchObject({ score: 2 });
+    expect(await getCourseProgress(db, bob)).toEqual({});
+    const again = await setLessonProgress(db, alice, { lessonId: "fundamentos-o-que-e", completed: false, score: null });
+    expect(again).toEqual({});
+    expect(lessonProgressSchema.safeParse({ lessonId: "nao-existe", completed: true }).success).toBe(false);
+  });
+
+  it("keeps sheets private and validates their shape", async () => {
+    const created = await createSheet(db, alice, { name: "Plano", data: { columns: ["A", "B"], rows: [["1", "=A1*2"]] } });
+    expect((await listSheets(db, alice)).map((s) => s.name)).toContain("Plano");
+    await expect(getSheet(db, bob, created.id)).rejects.toMatchObject({ status: 404 });
+    await expect(updateSheet(db, bob, created.id, { name: "x" })).rejects.toMatchObject({ status: 404 });
+    const updated = await updateSheet(db, alice, created.id, { data: { columns: ["A", "B"], rows: [["2", "=A1*2"]] } });
+    expect(updated.data.rows[0][0]).toBe("2");
+    expect(sheetCreateSchema.safeParse({ name: "x", data: { columns: ["A"], rows: [["1", "2"]] } }).success).toBe(false);
+    await deleteSheet(db, alice, created.id);
+    await expect(getSheet(db, alice, created.id)).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("stores Spotify and YouTube preferences", async () => {
+    const s = await updateSettings(db, alice, { spotifyUri: "playlist/37i9dQZF1DX4sWSpwq3LiO", youtubeChannels: [{ id: "UCntXeFBe7WME5MEw4LE-tCg", name: "Stormer" }] });
+    expect(s.spotifyUri).toBe("playlist/37i9dQZF1DX4sWSpwq3LiO");
+    expect(s.youtubeChannels).toEqual([{ id: "UCntXeFBe7WME5MEw4LE-tCg", name: "Stormer" }]);
+    expect(settingsUpdateSchema.safeParse({ spotifyUri: "javascript:alert(1)" }).success).toBe(false);
+    expect(settingsUpdateSchema.safeParse({ youtubeChannels: [{ id: "@canal", name: "x" }] }).success).toBe(false);
   });
 });

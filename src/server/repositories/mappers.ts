@@ -75,6 +75,8 @@ export const toSettings = (r: SettingsRow | undefined): UserSettings =>
         dailyProfitGoalPct: r.dailyProfitGoalPct,
         stakeMode: r.stakeMode === "percentual" ? "percentual" : "fixo",
         stakePct: r.stakePct,
+        youtubeChannels: Array.isArray(r.youtubeChannels) ? r.youtubeChannels : [],
+        spotifyUri: r.spotifyUri,
         weeklyProfitGoalCents: n(r.weeklyProfitGoalCents),
         monthlyProfitGoalCents: n(r.monthlyProfitGoalCents),
         maxTradesPerDay: r.maxTradesPerDay,

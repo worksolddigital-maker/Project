@@ -10,5 +10,7 @@ if (window.top !== window.self) {
     notify("A impressão não abre dentro do visualizador do Claude. Use a exportação em Excel ou CSV, ou abra o arquivo HTML no navegador.");
 }
 void preloadDownloads();
+// Lets the screens know there is no server (e.g. YouTube cannot play inside a local file).
+document.documentElement.dataset.standalone = "true";
 
 createRoot(document.getElementById("root")!).render(<DemoApp />);

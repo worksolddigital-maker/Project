@@ -9,6 +9,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -70,6 +71,8 @@ export const userSettings = pgTable("user_settings", {
   dailyProfitGoalPct: doublePrecision("daily_profit_goal_pct"),
   stakeMode: text("stake_mode").notNull().default("fixo"),
   stakePct: doublePrecision("stake_pct"),
+  youtubeChannels: jsonb("youtube_channels").$type<{ id: string; name: string }[]>().notNull().default([]),
+  spotifyUri: text("spotify_uri"),
   weeklyProfitGoalCents: money("weekly_profit_goal_cents"),
   monthlyProfitGoalCents: money("monthly_profit_goal_cents"),
   maxTradesPerDay: integer("max_trades_per_day"),
@@ -182,4 +185,34 @@ export const auditEvents = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("audit_user_created_idx").on(t.userId, t.createdAt)],
+);
+
+/** Course lessons the user finished (one row per lesson). */
+export const lessonProgress = pgTable(
+  "lesson_progress",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    lessonId: text("lesson_id").notNull(),
+    score: integer("score"),
+    completedAt: timestamp("completed_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.lessonId] })],
+);
+
+/** Free-form note spreadsheets. `data` holds the column names and the cell text. */
+export const sheets = pgTable(
+  "sheets",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    data: jsonb("data").$type<{ columns: string[]; rows: string[][] }>().notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("sheets_user_idx").on(t.userId, t.updatedAt)],
 );

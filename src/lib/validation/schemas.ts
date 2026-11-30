@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { isDayKey, isValidTimeZone } from "@/lib/domain/dates";
+import { LESSON_IDS } from "@/lib/learning/course";
 import { SECURITY_POLICY } from "@/lib/security";
+import { SHEET_LIMITS } from "@/lib/sheets/formula";
 import {
   MAX_EXPIRATION_SECONDS,
   MAX_PAYOUT_PCT,
@@ -172,6 +174,18 @@ export const settingsSchema = z.object({
   dailyProfitGoalPct: nullablePct("Meta diária", 1000),
   stakeMode: z.enum(STAKE_MODES),
   stakePct: nullablePct("Entrada por operação"),
+  youtubeChannels: z
+    .array(
+      z.object({
+        id: z.string().regex(/^UC[A-Za-z0-9_-]{22}$/, { error: "Canal do YouTube inválido." }),
+        name: z.string().trim().min(1).max(80),
+      }),
+    )
+    .max(30, { error: "Máximo de 30 canais." }),
+  spotifyUri: z
+    .string()
+    .regex(/^(playlist|album|track|episode|show|artist)\/[A-Za-z0-9]{22}$/, { error: "Link do Spotify inválido." })
+    .nullable(),
   weeklyProfitGoalCents: nullablePositiveCents("Meta semanal"),
   monthlyProfitGoalCents: nullablePositiveCents("Meta mensal"),
   maxTradesPerDay: nullableCount("Máximo de operações por dia", 1000),
@@ -249,6 +263,8 @@ export const backupSchema = z.object({
     dailyProfitGoalPct: settingsSchema.shape.dailyProfitGoalPct.default(null),
     stakeMode: settingsSchema.shape.stakeMode.default("fixo"),
     stakePct: settingsSchema.shape.stakePct.default(null),
+    youtubeChannels: settingsSchema.shape.youtubeChannels.default([]),
+    spotifyUri: settingsSchema.shape.spotifyUri.default(null),
   }),
   strategies: z.array(
     z.object({ id: z.uuid(), name: z.string().min(1).max(60), description: z.string().max(500), createdAt: z.string() }),
@@ -315,3 +331,27 @@ export function fieldErrors(error: z.ZodError): Record<string, string> {
   }
   return out;
 }
+
+/* --------------------------- Course and notes sheet -------------------------- */
+
+export const lessonProgressSchema = z.object({
+  lessonId: z.string().refine((id) => LESSON_IDS.has(id), { error: "Aula não encontrada." }),
+  completed: z.boolean(),
+  score: z.number().int().min(0).max(20).nullable().default(null),
+});
+
+export const sheetDataSchema = z
+  .object({
+    columns: z
+      .array(z.string().trim().max(60, { error: "Nome de coluna muito longo." }))
+      .min(1)
+      .max(SHEET_LIMITS.columns, { error: `Máximo de ${SHEET_LIMITS.columns} colunas.` }),
+    rows: z
+      .array(z.array(z.string().max(SHEET_LIMITS.cell, { error: "Texto muito longo numa célula." })))
+      .max(SHEET_LIMITS.rows, { error: `Máximo de ${SHEET_LIMITS.rows} linhas.` }),
+  })
+  .refine((d) => d.rows.every((r) => r.length === d.columns.length), { error: "Linhas e colunas não conferem." });
+
+export const sheetNameSchema = z.string().trim().min(1, { error: "Dê um nome à planilha." }).max(60, { error: "Nome muito longo." });
+export const sheetCreateSchema = z.object({ name: sheetNameSchema, data: sheetDataSchema });
+export const sheetUpdateSchema = z.object({ name: sheetNameSchema.optional(), data: sheetDataSchema.optional() });

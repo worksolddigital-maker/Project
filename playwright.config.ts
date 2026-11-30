@@ -33,6 +33,6 @@ export default defineConfig({
     timeout: 300_000,
     reuseExistingServer: false,
     // The market page reads a recorded snapshot instead of live sources (deterministic, offline).
-    env: { PGLITE_DATA_DIR: dataDir, NODE_ENV: "production", MARKET_FIXTURE_FILE: path.resolve("e2e/fixtures/market.json"), ANTHROPIC_API_KEY: "" },
+    env: { PGLITE_DATA_DIR: dataDir, NODE_ENV: "production", MARKET_FIXTURE_FILE: path.resolve("e2e/fixtures/market.json"), VIDEOS_FIXTURE_FILE: path.resolve("e2e/fixtures/videos.json"), ANTHROPIC_API_KEY: "" },
   },
 });

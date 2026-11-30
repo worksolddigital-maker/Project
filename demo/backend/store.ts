@@ -1,4 +1,6 @@
 import type { CashMovement, JournalEntry, Strategy, Trade, UserSettings } from "@/lib/domain/types";
+import type { CourseProgress } from "@/lib/learning/course";
+import type { Sheet } from "@/lib/sheets/formula";
 import type { AuditEvent } from "@/lib/security";
 import { notify } from "../notices";
 import { openPersistence, type Persistence, type PersistenceMode } from "./persistence";
@@ -35,6 +37,9 @@ export interface DemoState {
   strategies: Owned<Strategy>[];
   journal: Owned<JournalEntry>[];
   audit?: Owned<AuditEvent>[];
+  /** Course progress per account. */
+  progress?: Record<string, CourseProgress>;
+  sheets?: Owned<Sheet>[];
 }
 
 export const emptyState = (): DemoState => ({

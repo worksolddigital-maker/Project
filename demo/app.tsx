@@ -10,6 +10,9 @@ import { CalendarView } from "@/features/calendar/calendar-view";
 import { DashboardView } from "@/features/dashboard/dashboard-view";
 import { GoalsView } from "@/features/goals/goals-view";
 import { JournalView } from "@/features/journal/journal-view";
+import { ChannelsView } from "@/features/learning/channels-view";
+import { CourseView } from "@/features/learning/course-view";
+import { SheetView } from "@/features/learning/sheet-view";
 import { MarketView } from "@/features/market/market-view";
 import { MonitoringView } from "@/features/monitoring/monitoring-view";
 import { ReportsView } from "@/features/reports/reports-view";
@@ -35,6 +38,9 @@ const SCREENS: Record<string, () => ReactNode> = {
   metas: () => <GoalsView />,
   relatorios: () => <ReportsView />,
   academia: () => <AcademyView />,
+  curso: () => <CourseView />,
+  canais: () => <ChannelsView />,
+  planilha: () => <SheetView />,
   seguranca: () => <SecurityView />,
   configuracoes: () => <SettingsView />,
 };

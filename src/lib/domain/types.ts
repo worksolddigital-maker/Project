@@ -116,6 +116,10 @@ export interface UserSettings {
   stakeMode: StakeMode;
   /** Stake suggested in "percentual" mode, as % of the current balance. */
   stakePct: number | null;
+  /** YouTube channels the user added to "Canais e lives". */
+  youtubeChannels: { id: string; name: string }[];
+  /** Spotify item for the music player, e.g. "playlist/37i9dQZF1DWZeKCadgRdKQ". */
+  spotifyUri: string | null;
   weeklyProfitGoalCents: number | null;
   monthlyProfitGoalCents: number | null;
   maxTradesPerDay: number | null;
@@ -140,6 +144,8 @@ export const DEFAULT_SETTINGS: UserSettings = {
   dailyProfitGoalPct: null,
   stakeMode: "fixo",
   stakePct: null,
+  youtubeChannels: [],
+  spotifyUri: null,
   weeklyProfitGoalCents: null,
   monthlyProfitGoalCents: null,
   maxTradesPerDay: null,

@@ -470,3 +470,64 @@ test("conta nova: define a banca no formulário e opera com 1% dela", async ({ p
   await expect(page.getByRole("dialog")).toContainText("= R$ 5,04 (1,00% de R$ 504,40)");
   expect(errors).toEqual([]);
 });
+
+test("aprender: curso com progresso, canais, música e planilha com fórmulas", async ({ page }) => {
+  const errors = trackErrors(page);
+  await register(page, uniqueEmail("aprender"));
+
+  // Course: answer the first lesson's quiz, complete it, and the progress survives a reload.
+  await page.goto("/curso");
+  await page.getByTestId("course-continue").click();
+  const quiz = page.getByTestId("lesson-quiz");
+  await quiz.locator("> div").nth(0).getByTestId("quiz-answer").nth(1).click();
+  await quiz.locator("> div").nth(1).getByTestId("quiz-answer").nth(1).click();
+  await expect(quiz).toContainText("2 de 2 certas");
+  await page.getByTestId("lesson-complete").click();
+  await expect(page.getByText("Aula concluída")).toBeVisible();
+  await page.goto("/curso");
+  await expect(page.getByTestId("course-progress")).toContainText("1 de 22 aulas");
+
+  // Channels: recorded feed, curated channels and an inline player.
+  await page.goto("/canais");
+  await expect(page.getByTestId("channel-list")).toContainText("InfoMoney");
+  await expect(page.getByTestId("video-card").first()).toBeVisible();
+  await page.getByTestId("video-card").first().click();
+  await expect(page.getByTestId("video-player").locator("iframe")).toHaveAttribute("src", /youtube-nocookie\.com\/embed\//);
+
+  // Music: Spotify embed, choice saved in the account.
+  await page.getByTestId("music-toggle").click();
+  await expect(page.getByTestId("music-panel").locator("iframe")).toHaveAttribute("src", /open\.spotify\.com\/embed\/playlist\/37i9dQZF1DWZeKCadgRdKQ/);
+  await page.getByTestId("music-panel").getByRole("button", { name: "Peaceful Piano" }).click();
+  await expect(page.getByTestId("music-panel").locator("iframe")).toHaveAttribute("src", /37i9dQZF1DX4sWSpwq3LiO/);
+  await page.keyboard.press("Escape");
+
+  // Notes sheet: template, formulas, totals, autosave and export.
+  await page.goto("/planilha");
+  await page.getByTestId("sheet-new").click();
+  await page.getByTestId("template-operacoes").click();
+  await page.locator('[data-cell="0-3"]').fill("10");
+  await page.locator('[data-cell="1-3"]').fill("20,5");
+  await page.locator('[data-cell="2-3"]').fill("=SOMA(D1:D2)");
+  await page.locator('[data-cell="0-0"]').click();
+  await expect(page.locator('[data-cell="2-3"]')).toHaveValue("30,5");
+  await expect(page.getByTestId("sheet-total-3")).toContainText("61");
+  await expect(page.getByTestId("sheet-status")).toHaveText("Salvo");
+  await page.reload();
+  await expect(page.locator('[data-cell="2-3"]')).toHaveValue("30,5");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Excel" }).click();
+  expect((await download).suggestedFilename()).toMatch(/\.xlsx$/);
+
+  // Stake: any percentage from 1% to 100%.
+  await page.getByTestId("new-trade").click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByTestId("stake-unit-pct").click();
+  await dialog.locator('input[name="bank"]').fill("500");
+  await dialog.getByTestId("define-bank-save").click();
+  await expect(dialog.getByTestId("define-bank")).toBeHidden();
+  await dialog.getByTestId("stake-pct-select").selectOption("37");
+  await expect(dialog).toContainText("= R$ 185,00 (37,00% de R$ 500,00)");
+  await dialog.getByTestId("stake-pct-range").fill("100");
+  await expect(dialog).toContainText("= R$ 500,00 (100,00% de R$ 500,00)");
+  expect(errors.filter((e) => !/youtube|spotify|ytimg|googlevideo|scdn|doubleclick/i.test(e))).toEqual([]);
+});

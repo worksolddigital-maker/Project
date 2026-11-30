@@ -3,6 +3,12 @@ import type { UserSettings } from "./types";
 /** Quick choices for "entrada em % da banca". */
 export const STAKE_PCT_PRESETS = [1, 2, 3, 5, 10] as const;
 
+/** Every whole percentage from 1% to 100%. */
+export const ALL_PCTS = Array.from({ length: 100 }, (_, i) => i + 1);
+
+/** Visual tone for a stake percentage: above 5% is aggressive, above 20% is extreme. */
+export const pctTone = (pct: number): "normal" | "warn" | "danger" => (pct > 20 ? "danger" : pct > 5 ? "warn" : "normal");
+
 /** Stake (cents) for a percentage of the balance; 0 when there is no balance. */
 export function stakeFromPct(balanceCents: number, pct: number): number {
   if (!(balanceCents > 0) || !(pct > 0)) return 0;

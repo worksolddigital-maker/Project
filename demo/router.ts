@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { LESSON_IDS } from "@/lib/learning/course";
 
 /** Hash router for the standalone build: each screen is a plain `#name`. */
 export const APP_ROUTES = [
@@ -10,10 +11,13 @@ export const APP_ROUTES = [
   "risco",
   "estatisticas",
   "calendario",
+  "planilha",
   "diario",
   "metas",
   "relatorios",
+  "curso",
   "academia",
+  "canais",
   "seguranca",
   "configuracoes",
 ] as const;
@@ -29,6 +33,8 @@ function parse(hash: string): string {
   if (ALL.has(name)) return name;
   if (SETTINGS_TABS.includes(name)) return "configuracoes";
   if (ACADEMY_TABS.includes(name)) return "academia";
+  // Lessons write their id in the hash.
+  if (LESSON_IDS.has(name)) return "curso";
   return "";
 }
 

@@ -13,7 +13,7 @@
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
-    "demo:build": "tsx --conditions=react-server scripts/market-snapshot.ts demo/market-snapshot.json && vite build --config demo/vite.config.ts && node scripts/demo-artifact.mjs",
+    "demo:build": "tsx --conditions=react-server scripts/market-snapshot.ts demo/market-snapshot.json && tsx --conditions=react-server scripts/videos-snapshot.ts demo/videos-snapshot.json && vite build --config demo/vite.config.ts && node scripts/demo-artifact.mjs",
     "market:snapshot": "tsx --conditions=react-server scripts/market-snapshot.ts"
   },
   "dependencies": {

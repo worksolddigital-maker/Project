@@ -27,6 +27,9 @@ import {
   profileSchema,
   registerSchema,
   restoreBackupSchema,
+  lessonProgressSchema,
+  sheetCreateSchema,
+  sheetUpdateSchema,
   settingsUpdateSchema,
   strategyInputSchema,
   tradeInputSchema,
@@ -35,6 +38,9 @@ import {
 } from "@/lib/validation/schemas";
 import { ApiClientError } from "./errors";
 import recordedMarket from "../market-snapshot.json";
+import recordedVideos from "../videos-snapshot.json";
+import type { VideoFeed } from "@/lib/learning/videos";
+import { buildSheetCsv, buildSheetXlsx } from "@/lib/sheets/export";
 import { getState, initStore, mutate, type Account, type DemoState } from "./store";
 
 /* --------------------------------- helpers -------------------------------- */
@@ -367,6 +373,47 @@ export async function handleRequest(path: string, init: Init = {}): Promise<unkn
       return { ok: true, closedSessions: 0 };
     }
 
+    /* ---------------------------- learning hub --------------------------- */
+    case "GET /course/progress": {
+      const a = requireAccount(s);
+      return { progress: clone(s.progress?.[a.id] ?? {}) };
+    }
+    case "PUT /course/progress": {
+      const a = requireAccount(s);
+      const input = parse(lessonProgressSchema, body);
+      mutate((st) => {
+        const mine = { ...((st.progress ??= {})[a.id] ?? {}) };
+        if (input.completed) mine[input.lessonId] = { completedAt: nowIso(), score: input.score };
+        else delete mine[input.lessonId];
+        st.progress[a.id] = mine;
+      });
+      return { progress: clone(getState().progress?.[a.id] ?? {}) };
+    }
+    case "GET /videos": {
+      const a = requireAccount(s);
+      // Recorded when the demo was built (no server here). Channels added later show no videos yet.
+      const rec = recordedVideos as unknown as VideoFeed;
+      const mine = settingsOf(s, a.id).youtubeChannels.filter((c) => !rec.channels.some((r) => r.id === c.id));
+      return { feed: { ...rec, channels: [...rec.channels, ...mine.map((c) => ({ ...c, category: "meus" as const, about: "Canal adicionado por você.", ok: false }))] } };
+    }
+    case "GET /sheets": {
+      const a = requireAccount(s);
+      return {
+        sheets: (s.sheets ?? [])
+          .filter((x) => x.accountId === a.id)
+          .sort((x, y) => (x.updatedAt < y.updatedAt ? 1 : -1))
+          .map(({ id, name, updatedAt }) => ({ id, name, updatedAt })),
+      };
+    }
+    case "POST /sheets": {
+      const a = requireAccount(s);
+      const input = parse(sheetCreateSchema, body);
+      if ((s.sheets ?? []).filter((x) => x.accountId === a.id).length >= 50) fail(422, "Limite de 50 planilhas atingido.");
+      const sheet = { id: uuid(), accountId: a.id, name: input.name, data: input.data, createdAt: nowIso(), updatedAt: nowIso() };
+      mutate((st) => (st.sheets ??= []).push(sheet));
+      return { sheet: strip(sheet) };
+    }
+
     /* ------------------------------- market ----------------------------- */
     case "GET /market":
       requireAccount(s);
@@ -399,7 +446,7 @@ export async function handleRequest(path: string, init: Init = {}): Promise<unkn
       const a = requireAccount(s);
       const patch = parse(settingsUpdateSchema, body);
       if (patch.defaultPayoutPct !== undefined) patch.defaultPayoutPct = Math.round(patch.defaultPayoutPct * 100) / 100;
-      const fields = Object.keys(patch).filter((k) => k !== "reducedMotion" && k !== "smoothScroll");
+      const fields = Object.keys(patch).filter((k) => k !== "reducedMotion" && k !== "smoothScroll" && k !== "spotifyUri");
       mutate((st) => {
         st.settings[a.id] = { ...settingsOf(st, a.id), ...patch };
         if (fields.length) audit(st, a.id, "settings.update", { fields });
@@ -616,6 +663,23 @@ export async function handleRequest(path: string, init: Init = {}): Promise<unkn
         });
         return { entry: strip(j) };
       }
+      case "GET sheets": {
+        const sh = (s.sheets ?? []).find((x) => x.id === id && x.accountId === a.id) ?? fail(404, "Planilha não encontrada.");
+        return { sheet: clone(strip(sh)) };
+      }
+      case "PATCH sheets": {
+        const input = parse(sheetUpdateSchema, body);
+        const sh = (s.sheets ?? []).find((x) => x.id === id && x.accountId === a.id) ?? fail(404, "Planilha não encontrada.");
+        mutate(() => Object.assign(sh, input.name !== undefined ? { name: input.name } : {}, input.data !== undefined ? { data: input.data } : {}, { updatedAt: nowIso() }));
+        return { sheet: clone(strip(sh)) };
+      }
+      case "DELETE sheets": {
+        if (!(s.sheets ?? []).some((x) => x.id === id && x.accountId === a.id)) fail(404, "Planilha não encontrada.");
+        mutate((st) => {
+          st.sheets = (st.sheets ?? []).filter((x) => x.id !== id);
+        });
+        return { ok: true };
+      }
       case "DELETE journal": {
         const j = s.journal.find((x) => x.id === id && x.accountId === a.id) ?? fail(404, "Anotação não encontrada.");
         mutate((x) => {
@@ -650,6 +714,8 @@ function removeAccount(st: DemoState, id: string) {
   st.strategies = st.strategies.filter((x) => x.accountId !== id);
   st.journal = st.journal.filter((x) => x.accountId !== id);
   st.audit = (st.audit ?? []).filter((x) => x.accountId !== id);
+  st.sheets = (st.sheets ?? []).filter((x) => x.accountId !== id);
+  if (st.progress) delete st.progress[id];
   if (st.session === id) endSession(st);
 }
 
@@ -771,6 +837,12 @@ export async function buildDownload(path: string): Promise<GeneratedFile> {
   const settings = settingsOf(s, a.id);
   const stamp = todayKey(settings.timezone);
 
+  const sheetExport = url.pathname.match(/^\/api\/sheets\/([^/]+)\/export$/);
+  if (sheetExport) {
+    const sh = (s.sheets ?? []).find((x) => x.id === sheetExport[1] && x.accountId === a.id) ?? fail(404, "Planilha não encontrada.");
+    if (p.get("format") === "csv") return { ...buildSheetCsv(sh), type: "text/csv" };
+    return { ...(await buildSheetXlsx(sh)), type: XLSX };
+  }
   if (url.pathname === "/api/import/template") {
     return p.get("format") === "xlsx"
       ? { filename: "modelo-importacao.xlsx", data: await templateWorkbook(), type: XLSX }

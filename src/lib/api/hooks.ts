@@ -9,7 +9,10 @@ import type {
   Trade,
   UserSettings,
 } from "@/lib/domain/types";
+import type { CourseProgress } from "@/lib/learning/course";
+import type { VideoFeed } from "@/lib/learning/videos";
 import type { ExplanationResult } from "@/lib/market/explain";
+import type { Sheet, SheetData, SheetSummary } from "@/lib/sheets/formula";
 import type { MarketSnapshot } from "@/lib/market/types";
 import type { AuditEvent, SessionInfo } from "@/lib/security";
 import type { CashMovementInput, JournalInput, SettingsUpdate, TradeInput } from "@/lib/validation/schemas";
@@ -25,7 +28,67 @@ export const qk = {
   audit: (kind: "security" | "activity") => ["audit", kind] as const,
   sessions: ["sessions"] as const,
   market: ["market"] as const,
+  course: ["course"] as const,
+  videos: ["videos"] as const,
+  sheets: ["sheets"] as const,
+  sheet: (id: string) => ["sheets", id] as const,
 };
+
+/* ------------------------------ Learning hub ------------------------------ */
+
+export const useCourseProgress = () =>
+  useQuery({ queryKey: qk.course, queryFn: () => api<{ progress: CourseProgress }>("/api/course/progress").then((r) => r.progress) });
+
+export function useSetLessonProgress() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { lessonId: string; completed: boolean; score: number | null }) =>
+      api<{ progress: CourseProgress }>("/api/course/progress", { method: "PUT", json: input }).then((r) => r.progress),
+    onSuccess: (progress) => qc.setQueryData(qk.course, progress),
+  });
+}
+
+/** Videos refresh every 5 minutes while the page is open (the server caches each channel). */
+export const useVideos = () =>
+  useQuery({ queryKey: qk.videos, queryFn: () => api<{ feed: VideoFeed }>("/api/videos").then((r) => r.feed), refetchInterval: 5 * 60_000, staleTime: 60_000 });
+
+export const useSheets = () => useQuery({ queryKey: qk.sheets, queryFn: () => api<{ sheets: SheetSummary[] }>("/api/sheets").then((r) => r.sheets) });
+
+export const useSheet = (id: string | null) =>
+  useQuery({ queryKey: qk.sheet(id ?? ""), queryFn: () => api<{ sheet: Sheet }>(`/api/sheets/${id}`).then((r) => r.sheet), enabled: !!id, staleTime: Number.POSITIVE_INFINITY });
+
+export function useCreateSheet() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { name: string; data: SheetData }) => api<{ sheet: Sheet }>("/api/sheets", { method: "POST", json: input }).then((r) => r.sheet),
+    onSuccess: (sheet) => {
+      qc.setQueryData(qk.sheet(sheet.id), sheet);
+      void qc.invalidateQueries({ queryKey: qk.sheets, exact: true });
+    },
+  });
+}
+
+export function useUpdateSheet() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...input }: { id: string; name?: string; data?: SheetData }) => api<{ sheet: Sheet }>(`/api/sheets/${id}`, { method: "PATCH", json: input }).then((r) => r.sheet),
+    onSuccess: (sheet) => {
+      qc.setQueryData(qk.sheet(sheet.id), sheet);
+      qc.setQueryData<SheetSummary[]>(qk.sheets, (list) => list?.map((x) => (x.id === sheet.id ? { id: sheet.id, name: sheet.name, updatedAt: sheet.updatedAt } : x)));
+    },
+  });
+}
+
+export function useDeleteSheet() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api(`/api/sheets/${id}`, { method: "DELETE" }),
+    onSuccess: (_r, id) => {
+      qc.setQueryData<SheetSummary[]>(qk.sheets, (list) => list?.filter((x) => x.id !== id));
+      qc.removeQueries({ queryKey: qk.sheet(id) });
+    },
+  });
+}
 
 /** Market panel: refreshed every minute while the tab is visible (the server caches each source). */
 export const useMarket = (opts: { enabled?: boolean } = {}) =>

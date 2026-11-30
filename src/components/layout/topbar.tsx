@@ -9,6 +9,7 @@ import { cn } from "@/lib/cn";
 import { formatDayKey } from "@/lib/domain/dates";
 import { formatMoney } from "@/lib/domain/money";
 import { AlertsBell } from "./alerts-bell";
+import { MusicPlayer } from "./music-player";
 import { navItemFor } from "./nav";
 
 export function Topbar({ onMenu }: { onMenu: () => void }) {
@@ -55,6 +56,7 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
             </div>
           </div>
         )}
+        <MusicPlayer />
         <AlertsBell />
         <Button variant="primary" onClick={() => openNew()} disabled={!ready} data-testid="new-trade" title="Nova operação (atalho: N)" className="max-sm:size-10 max-sm:px-0">
           <Plus className="size-4" />

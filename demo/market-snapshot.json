@@ -4,11 +4,11 @@
    "symbol": "PETR4",
    "name": "Petrobras PN",
    "category": "acao",
-   "price": 41.64,
+   "price": 41.67,
    "unit": "BRL",
-   "changePct": -1.19,
+   "changePct": -1.12,
    "changeLabel": "no dia",
-   "updatedAt": "2026-11-30T19:05:30.000Z",
+   "updatedAt": "2026-11-30T19:32:30.000Z",
    "sourceId": "brapi",
    "note": "B3 via brapi · pode ter atraso",
    "spark": [
@@ -34,7 +34,9 @@
     41.6,
     41.67,
     41.65,
-    41.57
+    41.62,
+    41.62,
+    41.68
    ],
    "sparkLabel": "último pregão",
    "keywords": [
@@ -49,7 +51,7 @@
    "unit": "BRL",
    "changePct": 0.72,
    "changeLabel": "no dia",
-   "updatedAt": "2026-11-30T19:05:30.000Z",
+   "updatedAt": "2026-11-30T19:32:30.000Z",
    "sourceId": "brapi",
    "note": "B3 via brapi · pode ter atraso",
    "spark": [
@@ -75,7 +77,9 @@
     57.71,
     57.79,
     57.56,
-    57.55
+    57.61,
+    57.53,
+    57.52
    ],
    "sparkLabel": "último pregão",
    "keywords": [
@@ -86,11 +90,11 @@
    "symbol": "ITUB4",
    "name": "Itaú Unibanco PN",
    "category": "acao",
-   "price": 43.39,
+   "price": 43.35,
    "unit": "BRL",
-   "changePct": 1.54,
+   "changePct": 1.45,
    "changeLabel": "no dia",
-   "updatedAt": "2026-11-30T19:05:30.000Z",
+   "updatedAt": "2026-11-30T19:32:30.000Z",
    "sourceId": "brapi",
    "note": "B3 via brapi · pode ter atraso",
    "spark": [
@@ -116,7 +120,9 @@
     43.23,
     43.34,
     43.35,
-    43.4
+    43.37,
+    43.31,
+    43.31
    ],
    "sparkLabel": "último pregão",
    "keywords": [
@@ -127,11 +133,11 @@
    "symbol": "MGLU3",
    "name": "Magazine Luiza ON",
    "category": "acao",
-   "price": 11.73,
+   "price": 11.77,
    "unit": "BRL",
-   "changePct": 10.76,
+   "changePct": 11.14,
    "changeLabel": "no dia",
-   "updatedAt": "2026-11-30T19:05:30.000Z",
+   "updatedAt": "2026-11-30T19:32:30.000Z",
    "sourceId": "brapi",
    "note": "B3 via brapi · pode ter atraso",
    "spark": [
@@ -157,7 +163,9 @@
     11.67,
     11.72,
     11.67,
-    11.71
+    11.73,
+    11.73,
+    11.73
    ],
    "sparkLabel": "último pregão",
    "keywords": [
@@ -268,7 +276,7 @@
    "unit": "% a.a.",
    "changePct": null,
    "changeLabel": "",
-   "updatedAt": "2026-11-30T19:05:58.339Z",
+   "updatedAt": "2026-11-30T19:34:43.143Z",
    "sourceId": "bcb",
    "note": "Meta definida pelo Copom · Banco Central",
    "spark": [],
@@ -397,11 +405,11 @@
    "symbol": "BTC",
    "name": "Bitcoin",
    "category": "cripto",
-   "price": 58264,
+   "price": 58061,
    "unit": "USD",
-   "changePct": -3.87184,
+   "changePct": -3.85542,
    "changeLabel": "em 24 h",
-   "updatedAt": "2026-11-30T19:04:55.000Z",
+   "updatedAt": "2026-11-30T19:33:54.000Z",
    "sourceId": "coingecko",
    "note": "CoinGecko · média de corretoras",
    "spark": [
@@ -457,11 +465,11 @@
    "symbol": "ETH",
    "name": "Ethereum",
    "category": "cripto",
-   "price": 1626.79,
+   "price": 1624.58,
    "unit": "USD",
-   "changePct": -2.62542,
+   "changePct": -2.61594,
    "changeLabel": "em 24 h",
-   "updatedAt": "2026-11-30T19:04:55.000Z",
+   "updatedAt": "2026-11-30T19:33:54.000Z",
    "sourceId": "coingecko",
    "note": "CoinGecko · média de corretoras",
    "spark": [
@@ -517,11 +525,11 @@
    "symbol": "BNB",
    "name": "BNB",
    "category": "cripto",
-   "price": 546.9,
+   "price": 545.76,
    "unit": "USD",
-   "changePct": -2.27528,
+   "changePct": -2.22217,
    "changeLabel": "em 24 h",
-   "updatedAt": "2026-11-30T19:04:55.000Z",
+   "updatedAt": "2026-11-30T19:33:54.000Z",
    "sourceId": "coingecko",
    "note": "CoinGecko · média de corretoras",
    "spark": [
@@ -577,11 +585,11 @@
    "symbol": "XRP",
    "name": "XRP",
    "category": "cripto",
-   "price": 0.923116,
+   "price": 0.925923,
    "unit": "USD",
-   "changePct": -2.74938,
+   "changePct": -2.16066,
    "changeLabel": "em 24 h",
-   "updatedAt": "2026-11-30T19:04:55.000Z",
+   "updatedAt": "2026-11-30T19:33:54.000Z",
    "sourceId": "coingecko",
    "note": "CoinGecko · média de corretoras",
    "spark": [
@@ -637,11 +645,11 @@
    "symbol": "DOGE",
    "name": "Dogecoin",
    "category": "cripto",
-   "price": 0.057686,
+   "price": 0.057763,
    "unit": "USD",
-   "changePct": -0.95536,
+   "changePct": -0.51492,
    "changeLabel": "em 24 h",
-   "updatedAt": "2026-11-30T19:04:55.000Z",
+   "updatedAt": "2026-11-30T19:33:54.000Z",
    "sourceId": "coingecko",
    "note": "CoinGecko · média de corretoras",
    "spark": [
@@ -697,11 +705,11 @@
    "symbol": "ADA",
    "name": "Cardano",
    "category": "cripto",
-   "price": 0.143261,
+   "price": 0.143077,
    "unit": "USD",
-   "changePct": -2.02353,
+   "changePct": -1.7081,
    "changeLabel": "em 24 h",
-   "updatedAt": "2026-11-30T19:04:55.000Z",
+   "updatedAt": "2026-11-30T19:33:54.000Z",
    "sourceId": "coingecko",
    "note": "CoinGecko · média de corretoras",
    "spark": [
@@ -759,9 +767,9 @@
    "category": "cripto",
    "price": 6.39,
    "unit": "USD",
-   "changePct": -1.85096,
+   "changePct": -1.63379,
    "changeLabel": "em 24 h",
-   "updatedAt": "2026-11-30T19:04:55.000Z",
+   "updatedAt": "2026-11-30T19:33:54.000Z",
    "sourceId": "coingecko",
    "note": "CoinGecko · média de corretoras",
    "spark": [
@@ -817,11 +825,11 @@
    "symbol": "SUI",
    "name": "Sui",
    "category": "cripto",
-   "price": 0.647178,
+   "price": 0.646315,
    "unit": "USD",
-   "changePct": -2.61742,
+   "changePct": -2.44382,
    "changeLabel": "em 24 h",
-   "updatedAt": "2026-11-30T19:04:55.000Z",
+   "updatedAt": "2026-11-30T19:33:54.000Z",
    "sourceId": "coingecko",
    "note": "CoinGecko · média de corretoras",
    "spark": [
@@ -877,11 +885,11 @@
    "symbol": "LINK",
    "name": "Chainlink",
    "category": "cripto",
-   "price": 9.03,
+   "price": 9.01,
    "unit": "USD",
-   "changePct": -2.9136,
+   "changePct": -2.90417,
    "changeLabel": "em 24 h",
-   "updatedAt": "2026-11-30T19:04:55.000Z",
+   "updatedAt": "2026-11-30T19:33:54.000Z",
    "sourceId": "coingecko",
    "note": "CoinGecko · média de corretoras",
    "spark": [
@@ -937,11 +945,11 @@
    "symbol": "XLM",
    "name": "Stellar",
    "category": "cripto",
-   "price": 0.121176,
+   "price": 0.121269,
    "unit": "USD",
-   "changePct": -2.13181,
+   "changePct": -1.89776,
    "changeLabel": "em 24 h",
-   "updatedAt": "2026-11-30T19:04:55.000Z",
+   "updatedAt": "2026-11-30T19:33:54.000Z",
    "sourceId": "coingecko",
    "note": "CoinGecko · média de corretoras",
    "spark": [
@@ -995,6 +1003,19 @@
   }
  ],
  "news": [
+  {
+   "id": "90bee646",
+   "title": "Os Futuros do Petróleo caíram durante a sessão dos Estados Unidos",
+   "summary": "",
+   "url": "https://br.investing.com/news/commodities-news/os-futuros-do-petroleo-cairam-durante-a-sessao-dos-estados-unidos-2140589",
+   "source": "Investing.com",
+   "via": "Investing.com Brasil",
+   "publishedAt": "2026-11-30T19:25:07.000Z",
+   "topics": [
+    "exterior",
+    "commodities"
+   ]
+  },
   {
    "id": "292bf40e",
    "title": "Ouro fecha em forte alta e acumula ganhos de mais de 4% na semana",
@@ -1061,27 +1082,16 @@
    ]
   },
   {
-   "id": "f8ebbb45",
-   "title": "Áustria reduz subsídio ao combustível com queda nos preços do petróleo",
+   "id": "00a249d4",
+   "title": "Dólar sobe e vai a R$ 5,57; Ibovespa avança e tenta manter fôlego após ‘efeito Trabuco’",
    "summary": "",
-   "url": "https://br.investing.com/news/commodities-news/austria-reduz-subsidio-ao-combustivel-com-queda-nos-precos-do-petroleo-93CH-2140567",
-   "source": "Investing.com",
-   "via": "Investing.com Brasil",
-   "publishedAt": "2026-11-30T18:42:48.000Z",
+   "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQeXBHRmgtTmhzd05CcDRpdV9ZQnllb3huUG10RGloMVItWXJPQ2ZtT0ZHamVkYk15LTF4T05Hem1WUFhQSkpqTlZPM1R3N3JHcXZoMWhVaXJRa0ltcHA3cUNTTHZ2a2h3WF83dTRNVHp1OW5fSC03VG1MS1VkakRFT3VEX09ueEhpUFdBN0pSb1A1UEx6aEZIczhRNFAwYVF0NFFkS3VpQ2VIXzRfb3JGeDhjdlN3NG9jcHA2eF9GYmJWbTlwUWFQaEdR0gHPAUFVX3lxTFB0MzZLWGoxUlhpc0VIZ1R0Wi1vdkJoazFYZlp4N3NHdTE1V2JjWnViRW9rR0xvVHY4Nmt4NUplZzhRNl8tWWNaWFR4QjlLOW03QnBZNU43QzhPS1hxZ3EwLS1LbW9YNERZVHRGM0h1QWRpZHY1bktlT1VyTlZTSW43T1NuYkNvRzRnUWU3a051YWRneTNJSE1oXzF6MGV3ZVJoZlFOQ0dTc0F3TEduSXZmbU1LUk1PbkpFZ3NzaXBnQmxEcXR5dFlOMnN6QUVIdw?oc=5",
+   "source": "Estadão",
+   "via": "Google Notícias",
+   "publishedAt": "2026-11-30T18:38:08.000Z",
    "topics": [
-    "commodities"
-   ]
-  },
-  {
-   "id": "8f32edd8",
-   "title": "Diferenciais do petróleo bruto da África Ocidental se mantêm estáveis",
-   "summary": "",
-   "url": "https://br.investing.com/news/commodities-news/diferenciais-do-petroleo-bruto-da-africa-ocidental-se-mantem-estaveis-93CH-2140562",
-   "source": "Investing.com",
-   "via": "Investing.com Brasil",
-   "publishedAt": "2026-11-30T18:39:00.000Z",
-   "topics": [
-    "commodities"
+    "bolsa",
+    "cambio"
    ]
   },
   {
@@ -1109,18 +1119,6 @@
    ]
   },
   {
-   "id": "78735252",
-   "title": "Vivara (VIVA3): Citi reforça compra, mas volta a classificar ação como de alto risco",
-   "summary": "Para o banco, companhia continua atrativa, mas volatilidade recorrente traz riscos The post Vivara (VIVA3): Citi reforça compra, mas volta a classificar ação como de alto risco appeared first on InfoMoney .",
-   "url": "https://www.infomoney.com.br/mercados/vivara-viva3-citi-reforca-compra-mas-volta-a-classificar-acao-como-de-alto-risco/",
-   "source": "InfoMoney",
-   "via": "InfoMoney",
-   "publishedAt": "2026-11-30T18:30:29.000Z",
-   "topics": [
-    "empresas"
-   ]
-  },
-  {
    "id": "22bf0939",
    "title": "Marinho: juros altos impactam volume da economia e explicam saldo fraco do Caged em outubro",
    "summary": "O ministro do Trabalho e Emprego, Luiz Marinho, disse nesta segunda-feira, 30, que o patamar da taxa Selic tem levado a uma desaceleração da economia com impacto sobre o investimento. Segundo ele, essa redução no volume da economia explica…",
@@ -1133,30 +1131,6 @@
    ]
   },
   {
-   "id": "e347d670",
-   "title": "Ibovespa Hoje Ao Vivo: Bolsa tem alta confortável e busca os 178 mil pontos",
-   "summary": "Índices em NY avançam com novas altas de empresas de tecnologia The post Ibovespa Hoje Ao Vivo: Bolsa tem alta confortável e busca os 178 mil pontos appeared first on InfoMoney .",
-   "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-30112026/",
-   "source": "InfoMoney",
-   "via": "InfoMoney",
-   "publishedAt": "2026-11-30T18:27:34.000Z",
-   "topics": [
-    "bolsa"
-   ]
-  },
-  {
-   "id": "19abe0d7",
-   "title": "Santander rebaixa Natura para venda com visão de recuperação mais lenta; ação cai",
-   "summary": "Ao mesmo tempo, o banco reduziu drasticamente seu preço-alvo para o fim de 2027, de R$ 9,70 para R$ 4,50 por ação The post Santander rebaixa Natura para venda com visão de recuperação mais lenta; ação cai appeared first on InfoMoney .",
-   "url": "https://www.infomoney.com.br/mercados/natu3-santander-rebaixa-natura-para-venda-com-visao-de-recuperacao-mais-lenta-desempenho-acoes/",
-   "source": "InfoMoney",
-   "via": "InfoMoney",
-   "publishedAt": "2026-11-30T18:23:15.000Z",
-   "topics": [
-    "empresas"
-   ]
-  },
-  {
    "id": "9866df95",
    "title": "Trabuco muda expectativa do mercado sobre juros em 2027: cenário de alta, passa para estabilidade com possibilidade de queda",
    "summary": "",
@@ -1166,18 +1140,6 @@
    "publishedAt": "2026-11-30T18:20:28.000Z",
    "topics": [
     "juros"
-   ]
-  },
-  {
-   "id": "ef5608ea",
-   "title": "Diretor da Embraer vê China como mercado promissor e fala em crescimento no país",
-   "summary": "Para a China atingir o patamar atual dos Estados Unidos, seria necessário um acréscimo de nove vezes a frota chinesa atual The post Diretor da Embraer vê China como mercado promissor e fala em crescimento no país appeared first on…",
-   "url": "https://www.infomoney.com.br/business/diretor-da-embraer-ve-china-como-mercado-promissor-e-fala-em-crescimento-no-pais/",
-   "source": "InfoMoney",
-   "via": "InfoMoney",
-   "publishedAt": "2026-11-30T18:20:22.000Z",
-   "topics": [
-    "exterior"
    ]
   },
   {
@@ -1329,15 +1291,27 @@
    ]
   },
   {
-   "id": "b91f9fb7",
+   "id": "2fd7ef84",
    "title": "Magalu, Porto e Embraer levam Ibovespa acima de 178 mil pontos",
    "summary": "",
-   "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOZmN4cHE4bnB6N3pFbF9NOVNYejBRenBOdHhXNThkR0cwaDhUYzRyU05oUHVuVmw5bXItNzg1WFIwU0dkNjVFTVhCTk1MV0g5WGZ5VDVHZUVWLVpNcFFuUEdnMVotVm4xa1F4bW5uWGZ0dW5zUVF0ZWM3NzNUaHZFWlM2T3A0QUFLbEJOY1BfbVJBSTctUzhNWlNseEF3MEpwSmxudDB4YU40TWRTY3Rn0gGvAUFVX3lxTE5mY3hwcThucHo3ekVsX005U1h6MFF6cE50eFc1OGRHRzBoOFRjNHJTTmhQdW5WbDltci03ODVYUjBTR2Q2NUVNWEJOTUxXSDlYZnlUNUdlRVYtWk1wUW5QR2cxWi1WbjFrUXhtbm5YZnR1bnNRUXRlYzc3M1RodkVaUzZPcDRBQUtsQk5jUF9tUkFJNy1TOE1aU2x4QXcwSnBKbG50MHhhTjRNZFNjdGc?oc=5",
+   "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQS1NBSHd3aG5za3otcVZ0ZFBDVHlpMDFzRnJvY2s5LXdya1ZET3ZUelUxSDY1Ui1Ld2dkQmttbDVESlNlT2JtcDJMTEFFZjBHdzdhVlV6dUdGYzdKWEtZR3NvM0NiZ0c0cl9tNUJyTDFMbWF0R0FHR3BZOTFLclMtOWRsNXJxMHpsVGNBYUtEOWJ6S05sZE9qbUVuQUpiVTVzdllLWHJzd2pIQdIBrwFBVV95cUxOZmN4cHE4bnB6N3pFbF9NOVNYejBRenBOdHhXNThkR0cwaDhUYzRyU05oUHVuVmw5bXItNzg1WFIwU0dkNjVFTVhCTk1MV0g5WGZ5VDVHZUVWLVpNcFFuUEdnMVotVm4xa1F4bW5uWGZ0dW5zUVF0ZWM3NzNUaHZFWlM2T3A0QUFLbEJOY1BfbVJBSTctUzhNWlNseEF3MEpwSmxudDB4YU40TWRTY3Rn?oc=5",
    "source": "Investidor10",
    "via": "Google Notícias",
    "publishedAt": "2026-11-30T17:20:39.000Z",
    "topics": [
     "bolsa"
+   ]
+  },
+  {
+   "id": "04b972fd",
+   "title": "Strategy sai dos índices MSCI e Saylor compra mais bitcoin",
+   "summary": "",
+   "url": "https://news.google.com/rss/articles/CBMiO0FVX3lxTE9aMk5xVnlVRTlXWHlUWnkxSHdhemMtSmdpSEhMZDR6R3gyM2p4RTFqcVlEZVNMSGhQWTl3?oc=5",
+   "source": "Howl.Link",
+   "via": "Google Notícias",
+   "publishedAt": "2026-11-30T17:15:15.000Z",
+   "topics": [
+    "cripto"
    ]
   },
   {
@@ -1424,19 +1398,6 @@
    "publishedAt": "2026-11-30T16:39:25.000Z",
    "topics": [
     "commodities"
-   ]
-  },
-  {
-   "id": "00a249d4",
-   "title": "Dólar sobe e vai a R$ 5,56; Ibovespa sobe e tenta manter fôlego após ‘efeito Trabuco’",
-   "summary": "",
-   "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQeXBHRmgtTmhzd05CcDRpdV9ZQnllb3huUG10RGloMVItWXJPQ2ZtT0ZHamVkYk15LTF4T05Hem1WUFhQSkpqTlZPM1R3N3JHcXZoMWhVaXJRa0ltcHA3cUNTTHZ2a2h3WF83dTRNVHp1OW5fSC03VG1MS1VkakRFT3VEX09ueEhpUFdBN0pSb1A1UEx6aEZIczhRNFAwYVF0NFFkS3VpQ2VIXzRfb3JGeDhjdlN3NG9jcHA2eF9GYmJWbTlwUWFQaEdR0gHPAUFVX3lxTFB0MzZLWGoxUlhpc0VIZ1R0Wi1vdkJoazFYZlp4N3NHdTE1V2JjWnViRW9rR0xvVHY4Nmt4NUplZzhRNl8tWWNaWFR4QjlLOW03QnBZNU43QzhPS1hxZ3EwLS1LbW9YNERZVHRGM0h1QWRpZHY1bktlT1VyTlZTSW43T1NuYkNvRzRnUWU3a051YWRneTNJSE1oXzF6MGV3ZVJoZlFOQ0dTc0F3TEduSXZmbU1LUk1PbkpFZ3NzaXBnQmxEcXR5dFlOMnN6QUVIdw?oc=5",
-   "source": "Estadão",
-   "via": "Google Notícias",
-   "publishedAt": "2026-11-30T16:31:14.000Z",
-   "topics": [
-    "bolsa",
-    "cambio"
    ]
   },
   {
@@ -1546,18 +1507,6 @@
    "source": "Estadão",
    "via": "Google Notícias",
    "publishedAt": "2026-11-30T15:03:36.000Z",
-   "topics": [
-    "cripto"
-   ]
-  },
-  {
-   "id": "f5e3e6d9",
-   "title": "IA vai levar o mundo à recessão, mas isso será bom para o bitcoin, diz Arthur Hayes",
-   "summary": "",
-   "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQWEFCODVXMTRSd3ZiTG5hTm83anJwanZldGN4VUdNOG9uQnhYd3NxSV9TX2x2UEpFRXhuTFY3TkR5OWtseThNSG1QZHhzNGg1MkprQWJETnJQVTBzemV1czRrdlhIZDJMRkk2MnZZQmxfNVFPQ3djVnF1Z3RodWdZRVRhTWdId3h0ZXB1bDZnTU0wYS04SkpBQmtxVmlIMVItSmNCOEZIOWdiMm5BYkF2V244SjgzR0E?oc=5",
-   "source": "Exame",
-   "via": "Google Notícias",
-   "publishedAt": "2026-11-30T15:01:43.000Z",
    "topics": [
     "cripto"
    ]
@@ -1674,7 +1623,7 @@
   },
   {
    "id": "31985d21",
-   "title": "Bitcoin hoje supera US$ 59 mil, mas acumula queda de 22,9% em novembro",
+   "title": "Bitcoin hoje supera US$ 59 mil, mas cai 22,9% no mês",
    "summary": "",
    "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5kZ3o2eWhqWmtwSzZtaVRDZGl2VUUxVlJhSnZZMl9ramZ5alljckJJeGhKMnFZNTdOeXMydUFfOTNwQjA5T1V2VTNJY0h4XzR4eHJ0WTY4X0RVUWJRclNNeHZQNXJ6SkRTV0JNbkF2OXJ2QVVhZ1E?oc=5",
    "source": "ISTOÉ DINHEIRO",
@@ -1906,18 +1855,6 @@
    ]
   },
   {
-   "id": "08e02219",
-   "title": "Opep+ adia decisões sobre produção de petróleo para junho de 2027 em meio a incertezas",
-   "summary": "",
-   "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxPdlRqSFRCaklsSVhjNkE0ZHRES1FTWDRQd1E1cGtScjIzeTFNUHhrMVJNQ2lNSHd0Zl9ual9rOEpGbmxTcmtnaVJFYl96aFMzRnRlVHlOWXlQbmZ2NDBRV1ZfU1drcHByeE16XzRlLWpQNGpqUXcxZktXU2Z1cGY1cXdRblMzMzYyc2t3QnFiREpUOFFDTy12N2FlT1pzZy1tZjE2djhvdWQzaWtjVTBWd0V6YzY2dmVpX0NVZmp3NGhTWlBVWE05RWs2ckVIdkU?oc=5",
-   "source": "Agência eixos",
-   "via": "Google Notícias",
-   "publishedAt": "2026-11-30T10:06:46.000Z",
-   "topics": [
-    "commodities"
-   ]
-  },
-  {
    "id": "c92f5cd8",
    "title": "OPINIÃO. Nasdaq-100 a 19x lucro; consumo básico a 24x. O que a história mostra",
    "summary": "",
@@ -1963,7 +1900,7 @@
    "kind": "cotacoes",
    "ok": true,
    "count": 4,
-   "updatedAt": "2026-11-30T19:05:58.889Z"
+   "updatedAt": "2026-11-30T19:34:43.392Z"
   },
   {
    "id": "ptax",
@@ -1971,7 +1908,7 @@
    "kind": "cotacoes",
    "ok": true,
    "count": 2,
-   "updatedAt": "2026-11-30T19:05:59.131Z"
+   "updatedAt": "2026-11-30T19:34:45.340Z"
   },
   {
    "id": "selic",
@@ -1979,7 +1916,7 @@
    "kind": "cotacoes",
    "ok": true,
    "count": 1,
-   "updatedAt": "2026-11-30T19:05:59.204Z"
+   "updatedAt": "2026-11-30T19:34:44.010Z"
   },
   {
    "id": "ecb",
@@ -1987,7 +1924,7 @@
    "kind": "cotacoes",
    "ok": true,
    "count": 4,
-   "updatedAt": "2026-11-30T19:05:59.206Z"
+   "updatedAt": "2026-11-30T19:34:43.320Z"
   },
   {
    "id": "coingecko",
@@ -1995,7 +1932,7 @@
    "kind": "cotacoes",
    "ok": true,
    "count": 10,
-   "updatedAt": "2026-11-30T19:05:58.794Z"
+   "updatedAt": "2026-11-30T19:34:43.412Z"
   },
   {
    "id": "moneytimes",
@@ -2003,23 +1940,23 @@
    "kind": "noticias",
    "ok": true,
    "count": 7,
-   "updatedAt": "2026-11-30T19:05:58.599Z"
+   "updatedAt": "2026-11-30T19:34:43.411Z"
   },
   {
    "id": "infomoney",
    "label": "InfoMoney",
    "kind": "noticias",
    "ok": true,
-   "count": 6,
-   "updatedAt": "2026-11-30T19:05:58.947Z"
+   "count": 3,
+   "updatedAt": "2026-11-30T19:34:43.440Z"
   },
   {
    "id": "investing",
    "label": "Investing.com Brasil",
    "kind": "noticias",
    "ok": true,
-   "count": 2,
-   "updatedAt": "2026-11-30T19:05:58.603Z"
+   "count": 1,
+   "updatedAt": "2026-11-30T19:34:43.438Z"
   },
   {
    "id": "gnews-brasil",
@@ -2027,7 +1964,7 @@
    "kind": "noticias",
    "ok": true,
    "count": 30,
-   "updatedAt": "2026-11-30T19:05:58.886Z"
+   "updatedAt": "2026-11-30T19:34:43.664Z"
   },
   {
    "id": "gnews-exterior",
@@ -2035,7 +1972,7 @@
    "kind": "noticias",
    "ok": true,
    "count": 20,
-   "updatedAt": "2026-11-30T19:05:58.868Z"
+   "updatedAt": "2026-11-30T19:34:43.671Z"
   },
   {
    "id": "gnews-cripto",
@@ -2043,10 +1980,10 @@
    "kind": "noticias",
    "ok": true,
    "count": 15,
-   "updatedAt": "2026-11-30T19:05:58.832Z"
+   "updatedAt": "2026-11-30T19:34:43.509Z"
   }
  ],
- "fetchedAt": "2026-11-30T19:05:59.207Z",
+ "fetchedAt": "2026-11-30T19:34:45.341Z",
  "mode": "live",
  "aiAvailable": false,
  "hints": [
