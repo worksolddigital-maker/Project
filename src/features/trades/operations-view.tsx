@@ -55,7 +55,12 @@ function SortHeader({ label, k, sort, onSort, align = "left" }: { label: string;
 }
 
 function OperationsContent() {
-  const { trades, settings, strategies, strategyName } = useReadyData();
+  const { trades, settings, strategies, strategyName, portfolio } = useReadyData();
+  /** Stake as % of the balance right before the trade. */
+  const stakeShare = (t: { id: string; stakeCents: number }) => {
+    const before = portfolio.ledger.balanceBeforeTrade.get(t.id);
+    return before && before > 0 ? (t.stakeCents / before) * 100 : null;
+  };
   const { openNew, openEdit } = useTradeModal();
   const toast = useToast();
   const del = useDeleteTrade();
@@ -312,7 +317,10 @@ function OperationsContent() {
                         <td className="px-3 py-3">
                           <DirectionBadge direction={t.direction} />
                         </td>
-                        <td className="num px-3 py-3 text-right">{formatMoney(t.stakeCents, cur)}</td>
+                        <td className="num px-3 py-3 text-right">
+                          {formatMoney(t.stakeCents, cur)}
+                          {stakeShare(t) !== null && <span className="block text-[11px] text-subtle">{formatPct(stakeShare(t), { digits: 2 })} da banca</span>}
+                        </td>
                         <td className="px-3 py-3 text-muted">{formatExpiration(t.expirationSeconds)}</td>
                         <td className="num px-3 py-3 text-right text-muted">{t.payoutPct === null ? "—" : formatPct(t.payoutPct)}</td>
                         <td className="px-3 py-3">
@@ -367,7 +375,10 @@ function OperationsContent() {
                     </div>
                     <div className="text-right">
                       <MoneyText cents={t.profitCents} currency={cur} className="block font-semibold" />
-                      <span className="num text-xs text-subtle">{formatMoney(t.stakeCents, cur)}</span>
+                      <span className="num text-xs text-subtle">
+                        {formatMoney(t.stakeCents, cur)}
+                        {stakeShare(t) !== null && ` · ${formatPct(stakeShare(t), { digits: 2 })}`}
+                      </span>
                     </div>
                   </div>
                   <div className="mt-3 flex justify-end gap-2">

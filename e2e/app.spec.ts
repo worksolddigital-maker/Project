@@ -425,15 +425,48 @@ test("gestão por porcentagem: entrada em % da banca e limite diário em %", asy
 
   await page.getByTestId("new-trade").click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.locator('input[name="stake"]')).toHaveValue("20,00");
+  // Opens in % mode with the saved 2%; the money value follows the bankroll.
+  await expect(dialog.locator('input[name="stakePct"]')).toHaveValue("2");
+  await expect(dialog).toContainText("= R$ 20,00 (2,00% de R$ 1.000,00)");
   await dialog.getByTestId("stake-pct-5").click();
-  await expect(dialog.locator('input[name="stake"]')).toHaveValue("50,00");
-  await dialog.getByTestId("stake-pct-custom").fill("1,5");
+  await expect(dialog).toContainText("= R$ 50,00");
+  await dialog.locator('input[name="stakePct"]').fill("1,5");
+  await expect(dialog).toContainText("= R$ 15,00");
+  await dialog.getByTestId("stake-unit-money").click();
   await expect(dialog.locator('input[name="stake"]')).toHaveValue("15,00");
+  await expect(dialog).toContainText("= 1,50% da banca");
   await dialog.getByRole("button", { name: "Cancelar" }).click();
 
   // The % limit feeds risk like a money limit.
   await page.goto("/risco");
   await expect(page.getByTestId("risk-loss-used")).toContainText("R$ 50,00");
+  expect(errors).toEqual([]);
+});
+
+test("conta nova: define a banca no formulário e opera com 1% dela", async ({ page }) => {
+  const errors = trackErrors(page);
+  await register(page, uniqueEmail("banca500"));
+  await page.getByTestId("new-trade").click();
+  const dialog = page.getByRole("dialog");
+  await dialog.locator('input[name="asset"]').fill("EUR/USD");
+  await dialog.getByTestId("stake-unit-pct").click();
+  // No bankroll yet: the form asks for it right there.
+  await expect(dialog.getByTestId("define-bank")).toContainText("Qual é a sua banca?");
+  await dialog.locator('input[name="bank"]').fill("500");
+  await dialog.getByTestId("define-bank-save").click();
+  await expect(dialog.getByTestId("define-bank")).toBeHidden();
+  await dialog.locator('input[name="stakePct"]').fill("1");
+  await expect(dialog).toContainText("= R$ 5,00 (1,00% de R$ 500,00)");
+  await dialog.getByRole("radio", { name: "CALL" }).click();
+  await dialog.getByRole("radio", { name: "WIN", exact: true }).click();
+  await dialog.locator('input[name="payout"]').fill("88");
+  await dialog.getByTestId("trade-save").click();
+  await expect(dialog).toBeHidden();
+  await page.goto("/operacoes");
+  await expect(page.getByTestId("trade-row").first()).toContainText("1,00% da banca");
+  // The next trade starts again in % mode, now over the new balance (500 + 4,40).
+  await page.getByTestId("new-trade").click();
+  await expect(page.getByRole("dialog").locator('input[name="stakePct"]')).toHaveValue("1");
+  await expect(page.getByRole("dialog")).toContainText("= R$ 5,04 (1,00% de R$ 504,40)");
   expect(errors).toEqual([]);
 });
