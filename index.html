@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap">
-<link rel="preload" as="image" href="assets/cris-portrait-hd.webp">
+<link rel="preload" as="image" href="assets/statue.webp">
 <link rel="stylesheet" href="css/site.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Course","name":"JC English Journey","description":"Curso online de inglês para viagens: aeroporto, hotel, restaurante, transporte, compras e emergências, para quem está começando do zero.","inLanguage":"pt-BR","provider":{"@type":"Person","name":"Cristiane Formentini"},"offers":{"@type":"Offer","price":"697.00","priceCurrency":"BRL","url":"https://pay.kiwify.com.br/tyazYQK","category":"Paid"},"hasCourseInstance":{"@type":"CourseInstance","courseMode":"online","courseWorkload":"Self-paced"}}
@@ -86,15 +86,16 @@
       </div>
     </div>
 
-    <figure class="hero-fig">
+    <figure class="hero-fig lib" id="liberty">
       <div class="window" id="window">
-        <div class="window-glass">
-          <img id="heroImg" src="assets/cris-portrait-hd.webp" width="893" height="1079" fetchpriority="high"
-               alt="Teacher Cris, Cristiane Formentini, sorrindo e vestindo a camiseta English Journey, com bandeiras dos Estados Unidos ao fundo">
-          <span class="window-shine" aria-hidden="true"></span>
+        <div class="window-glass lib-sky" aria-hidden="true">
+          <span class="lib-sun"></span><span class="lib-cloud lc1"></span><span class="lib-cloud lc2"></span><span class="lib-cloud lc3"></span>
+          <span class="window-shine"></span>
         </div>
       </div>
-      <figcaption class="chip chip-name"><span class="chip-dot" aria-hidden="true"></span><span><b>Teacher Cris</b><small>Cristiane Formentini</small></span></figcaption>
+      <img class="lib-still" src="assets/statue.webp" width="307" height="752" decoding="async" fetchpriority="high"
+           alt="Estátua da Liberdade, em Nova York, com um avião passando por trás e puxando a bandeira dos Estados Unidos">
+      <canvas class="lib-gl" aria-hidden="true"></canvas>
       <div class="chip chip-gate" aria-hidden="true"><small>Gate</small><b>25</b><span>Boarding now</span></div>
     </figure>
   </div>
@@ -515,6 +516,7 @@
 <script src="js/content.js"></script>
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
+<script src="js/liberty.js"></script>
 <script src="js/admin.js"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
