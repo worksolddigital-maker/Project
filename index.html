@@ -19,6 +19,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap">
 <link rel="preload" as="image" href="assets/cris-portrait-hd.webp">
 <link rel="stylesheet" href="css/site.css">
+<link rel="preload" as="image" href="assets/statue.webp">
+<script>(function(){var d=document.documentElement;try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.getItem("jc_entry"))return;d.classList.add("entry-play","entry-hold");setTimeout(function(){if(!window.__jcEntryStarted)d.classList.remove("entry-play","entry-hold")},4000);setTimeout(function(){d.classList.remove("entry-play","entry-hold","entry-lock")},11000)}catch(e){}})();</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Course","name":"JC English Journey","description":"Curso online de inglês para viagens: aeroporto, hotel, restaurante, transporte, compras e emergências, para quem está começando do zero.","inLanguage":"pt-BR","provider":{"@type":"Person","name":"Cristiane Formentini"},"offers":{"@type":"Offer","price":"697.00","priceCurrency":"BRL","url":"https://pay.kiwify.com.br/tyazYQK","category":"Paid"},"hasCourseInstance":{"@type":"CourseInstance","courseMode":"online","courseWorkload":"Self-paced"}}
 </script>
@@ -26,8 +28,9 @@
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
-<!-- abertura cinematográfica (barras de cinema) -->
-<div class="intro" aria-hidden="true"><span class="bar bar-t"></span><span class="bar bar-b"></span></div>
+<!-- abertura 3D: Estátua da Liberdade, avião subindo por trás e a bandeira dos EUA como rastro -->
+<div id="entry" data-statue="assets/statue.webp"><canvas aria-hidden="true"></canvas><span class="lb lb-t" aria-hidden="true"></span><span class="lb lb-b" aria-hidden="true"></span><button class="entry-skip" type="button" aria-label="Pular a abertura">Pular <span aria-hidden="true">→</span></button></div>
+<script src="js/entry.js"></script>
 
 <div class="announce" id="announce" hidden><p id="announceText"></p></div>
 

@@ -46,14 +46,14 @@
 
   // abertura: barras de cinema abrem (CSS) e o texto do hero entra em seguida
   const fontsReady = document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1400))]) : Promise.resolve();
-  const introDelay = reduce ? 0 : 0.9;
-  fontsReady.then(() => requestAnimationFrame(() => {
+  // espera a abertura 3D (quando ela roda) e então revela o texto do hero
+  Promise.all([fontsReady, window.__jcEntry || Promise.resolve(false)]).then(([, played]) => requestAnimationFrame(() => {
+    const introDelay = reduce ? 0 : played ? 0.2 : 0.35;
     $$(".hero [data-reveal], .hero [data-split]").forEach((el, k) => {
       el.style.setProperty("--d", (introDelay + k * 0.12).toFixed(2) + "s");
       el.classList.add("in");
     });
   }));
-  setTimeout(() => { const i = $(".intro"); if (i) i.remove(); }, 2200);
 
   /* ---------- palavra que gira ---------- */
   const rot = $("#rot");
