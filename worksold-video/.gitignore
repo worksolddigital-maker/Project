@@ -4,3 +4,5 @@ audio/vo48.wav
 audio/stem_*.wav
 audio/premaster.wav
 out/frames*/
+out/stills/
+out/qc/
