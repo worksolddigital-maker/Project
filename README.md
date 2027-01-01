@@ -3,6 +3,7 @@
 | Pasta | Conteúdo |
 |---|---|
 | `worksold-video/` | Vídeo publicitário 3D da Work Sold (16:9 e Reels 9:16). Veja o README da pasta. |
+| `menakaho-site/` | Site da Vinícola Mena Kaho (HTML/CSS/JS, página única). Veja o README da pasta. |
 | `.claude/agents/` | Equipe de agentes do Claude Code: roteirista, motion-3d, sound-designer, editor-formatos, revisor-qc, guardiao-marca. |
 | `CLAUDE.md` | Padrão de qualidade do editor e protocolo de direção (seção 12). |
 
