@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Work Sold, promo 9:16</title>
+<style>
+@font-face { font-family: "Cormorant Garamond"; font-weight: 500; src: url("fonts/cormorant-garamond-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Cormorant Garamond"; font-weight: 600; src: url("fonts/cormorant-garamond-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Jost"; font-weight: 100 900; src: url("fonts/jost-latin-wght-normal.woff2") format("woff2"); }
+:root { --champ: #eee6dc; --champ-2: #c9bdb0; --champ-3: #8f8378; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #000; overflow: hidden; }
+#stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+.camada { position: absolute; inset: 0; }
+#fundo { background: radial-gradient(ellipse 80% 55% at 50% 46%, #17130f 0%, #0b0a08 45%, #000 100%); }
+.logo { position: absolute; left: 0; top: 0; width: 1254px; height: 1254px; transform-origin: 0 0; }
+.logo img, .logo .brilho, .logo .cabeca { position: absolute; left: 0; top: 0; width: 1254px; height: 1254px; }
+.logo .brilho { -webkit-mask: url("img/letras.png") 0 0 / 1254px 1254px no-repeat; mask: url("img/letras.png") 0 0 / 1254px 1254px no-repeat; mix-blend-mode: screen; }
+.logo .cabeca { width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 246, 232, 0.95) 0%, rgba(238, 222, 200, 0.45) 22%, rgba(238, 222, 200, 0) 70%); mix-blend-mode: screen; }
+.logo .halo { position: absolute; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 244, 228, 0.55) 0%, rgba(230, 212, 190, 0.18) 30%, rgba(0, 0, 0, 0) 70%); mix-blend-mode: screen; }
+#cena2 { perspective: 1900px; perspective-origin: 540px 900px; }
+#carrossel { position: absolute; inset: 0; transform-style: preserve-3d; }
+#palco { position: absolute; inset: 0; perspective: 1900px; perspective-origin: 540px 900px; }
+#aura { position: absolute; left: 140px; top: 520px; width: 800px; height: 840px; border-radius: 50%; background: radial-gradient(ellipse, rgba(201, 189, 176, 0.10) 0%, rgba(201, 189, 176, 0) 68%); }
+#aparelho { position: absolute; left: 286px; top: 464px; width: 508px; height: 951px; transform-origin: 50% 50%; }
+#aparelho svg { position: absolute; inset: 0; overflow: visible; }
+#aparelho .contorno { fill: none; stroke: #a39686; stroke-width: 1.5; stroke-dasharray: 1 1; }
+#aparelho .preenche, #aparelho .anel-clique { transform-box: fill-box; transform-origin: center; }
+#aparelho .vidro { position: absolute; left: 14px; top: 14px; width: 480px; height: 923px; border-radius: 51px; pointer-events: none; }
+#aparelho .cursor { position: absolute; left: 0; top: 0; width: 30px; height: 42px; transform-origin: 0 0; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)); }
+.sombra { position: absolute; left: 310px; top: 1400px; width: 460px; height: 60px; border-radius: 50%; background: radial-gradient(ellipse, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0) 70%); }
+.titulo { position: absolute; left: 90px; right: 90px; text-align: center; font-family: "Cormorant Garamond", serif; font-weight: 600; color: var(--champ); letter-spacing: -0.005em; }
+.titulo .p { display: inline-block; white-space: pre; }
+#manchete { top: 250px; font-size: 84px; line-height: 1.02; }
+.legenda { position: absolute; left: 90px; right: 90px; top: 1452px; text-align: center; font-family: "Jost", sans-serif; font-weight: 400; font-size: 40px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--champ-2); padding-left: 0.3em; }
+#frase { top: 700px; font-size: 118px; line-height: 1.0; }
+#frase .destaque { background: linear-gradient(100deg, #b9ab9c 0%, #f6efe6 40%, #fffaf2 50%, #f0e7dc 60%, #a89a8b 100%); background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+#cta { position: absolute; left: 90px; right: 90px; top: 1290px; text-align: center; }
+#cta .l1 { font-family: "Cormorant Garamond", serif; font-weight: 500; font-size: 64px; color: var(--champ); }
+#cta .l2 { margin-top: 14px; font-family: "Jost", sans-serif; font-weight: 400; font-size: 42px; letter-spacing: 0.22em; color: var(--champ-2); }
+#varredura { left: -50%; width: 200%; background: linear-gradient(112deg, rgba(0, 0, 0, 0) 40%, rgba(228, 212, 190, 0.10) 45.5%, rgba(255, 246, 232, 0.62) 50%, rgba(228, 212, 190, 0.10) 54.5%, rgba(0, 0, 0, 0) 60%); mix-blend-mode: screen; filter: blur(10px); }
+#vinheta { background: radial-gradient(ellipse 75% 60% at 50% 48%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.55) 100%); pointer-events: none; }
+#grao { opacity: 0.045; mix-blend-mode: overlay; background-size: 256px 256px; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="fundo" class="camada"></div>
+
+  <!-- Cena 2: ilustração de um site sendo construído, em linhas (sem conteúdo de cliente) -->
+  <div id="cena2" class="camada">
+    <div id="palco">
+      <div id="aura"></div>
+      <div class="sombra"></div>
+      <div id="aparelho">
+        <svg viewBox="0 0 508 951" width="508" height="951" aria-hidden="true">
+          <defs>
+            <linearGradient id="gMoldura" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1e9df"/><stop offset=".25" stop-color="#9a8f84"/><stop offset=".5" stop-color="#3b3631"/><stop offset=".72" stop-color="#a89d91"/><stop offset="1" stop-color="#e9e0d5"/></linearGradient>
+            <linearGradient id="gTela" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15120f"/><stop offset="1" stop-color="#0a0908"/></linearGradient>
+            <radialGradient id="gHero" cx=".25" cy=".35" r=".95"><stop offset="0" stop-color="#eadccb"/><stop offset=".32" stop-color="#8f7f6e"/><stop offset=".78" stop-color="#2a241f"/><stop offset="1" stop-color="#1a1613"/></radialGradient>
+            <radialGradient id="gCardImg" cx=".3" cy=".3" r="1"><stop offset="0" stop-color="#a8998a"/><stop offset=".6" stop-color="#3f3730"/><stop offset="1" stop-color="#231e1a"/></radialGradient>
+            <linearGradient id="gBotao" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cdbfae"/><stop offset=".5" stop-color="#f4ece2"/><stop offset="1" stop-color="#bfb09f"/></linearGradient>
+            <linearGradient id="gCard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e2823"/><stop offset="1" stop-color="#191613"/></linearGradient>
+            <clipPath id="cTela"><rect x="14" y="14" width="480" height="923" rx="51"/></clipPath>
+          </defs>
+          <rect x="3" y="3" width="502" height="945" rx="62" fill="#0c0a09" stroke="url(#gMoldura)" stroke-width="6"/>
+          <rect x="14" y="14" width="480" height="923" rx="51" fill="url(#gTela)"/>
+          <g clip-path="url(#cTela)">
+            <g id="guias"></g>
+            <g id="conteudo" transform="translate(14 14)"></g>
+          </g>
+          <rect x="195" y="32" width="118" height="34" rx="17" fill="#000"/>
+        </svg>
+        <div class="vidro"></div>
+        <svg class="cursor" viewBox="-2 -2 32 44" aria-hidden="true"><path d="M0 0 L0 34 L9 26 L15 40 L21 37 L15 24 L27 24 Z" fill="#f6efe6" stroke="#1a1613" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+    <div id="manchete" class="titulo" data-texto="Sites profissionais,|sob medida."></div>
+    <div class="legenda">Estratégia</div>
+    <div class="legenda">Inovação</div>
+    <div class="legenda">Tecnologia</div>
+  </div>
+
+  <!-- Cena 3: a frase oficial -->
+  <div id="cena3" class="camada">
+    <div id="frase" class="titulo" data-texto="Transforme sua|presença digital|em *resultados."></div>
+  </div>
+
+  <!-- Abertura: monograma da logo oficial (camadas separadas do arquivo original) -->
+  <div id="abertura" class="camada">
+    <div class="logo" id="logoA">
+      <img class="anel" src="img/anel.png" alt="">
+      <img class="letras" src="img/letras.png" alt="">
+      <div class="brilho"></div>
+      <div class="cabeca"></div>
+      <div class="halo"></div>
+      <img class="estrela" src="img/estrela.png" alt="">
+    </div>
+  </div>
+
+  <!-- Assinatura: logo completa -->
+  <div id="final" class="camada">
+    <div class="logo" id="logoF">
+      <img class="anel" src="img/anel.png" alt="">
+      <img class="letras" src="img/letras.png" alt="">
+      <div class="brilho"></div>
+      <div class="cabeca"></div>
+      <div class="halo"></div>
+      <img class="estrela" src="img/estrela.png" alt="">
+      <img class="nome" src="img/nome.png" alt="">
+      <img class="linha-esq" src="img/linha-esq.png" alt="">
+      <img class="linha-dir" src="img/linha-dir.png" alt="">
+      <img class="assinatura" src="img/assinatura.png" alt="">
+    </div>
+    <div id="cta"><div class="l1">Fale com a gente</div><div class="l2">@worksold</div></div>
+  </div>
+
+  <div id="varredura" class="camada"></div>
+  <div id="vinheta" class="camada"></div>
+  <div id="grao" class="camada"></div>
+</div>
+<script src="main.js"></script>
+</body>
+</html>

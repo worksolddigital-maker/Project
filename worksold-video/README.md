@@ -1,5 +1,44 @@
 # Work Sold — vídeo publicitário 3D
 
+## Promo 9:16 com a identidade 2027 (`promo/`)
+
+Peça de 17,4 s para Reels, Stories e TikTok, só sobre a Work Sold: nenhum site ou marca de cliente aparece.
+Preto com metal champanhe, tipografia serifada com entrada desfocada e trilha original a 100 BPM.
+
+| Tempo | Batida | O que acontece |
+|---|---|---|
+| 0–3,0 s | Gancho | Estrela da logo, o anel se desenha a partir dela, o monograma WS surge do desfoque e recebe um brilho |
+| 3,0 s | Transição | A câmera mergulha no anel e a cena seguinte nasce dentro do círculo |
+| 3,0–8,4 s | Demo | "Sites profissionais, sob medida." Um site em linhas se monta num celular: Estratégia (planta), Inovação (blocos), Tecnologia (clique e rolagem) |
+| 8,4 s | Transição | Varredura de luz |
+| 8,4–12,6 s | Benefício | "Transforme sua presença digital em resultados." com brilho em "resultados" |
+| 12,6–17,4 s | Assinatura | A logo completa se monta (impacto em 13,8 s), "Fale com a gente" e @worksold, quadro final limpo |
+
+- **Logo:** camadas separadas por `tools/logo2027_camadas.py` a partir de `assets/src/ws-logo-oficial-2027.jpg` (arquivo oficial), sem redesenho. A recomposição reproduz o original com erro médio de 0,9/255.
+- **Celular:** ilustração genérica em barras e blocos (`promo/main.js`, `BLOCOS`), sem texto nem marca, para mostrar o serviço sem usar trabalho de cliente.
+- **Textos:** frases oficiais da Work Sold (slogan do banner e roteiro aprovado do filme anterior).
+- **Fontes:** Cormorant Garamond e Jost (SIL OFL 1.1, licenças em `promo/fonts/`).
+- **Trilha e efeitos:** sintetizados do zero em `tools/promo_audio.py` (só numpy), sem material de terceiros.
+
+Reproduzir:
+
+```bash
+python3 tools/logo2027_camadas.py                             # camadas da logo em promo/img/
+python3 tools/promo_audio.py                                  # audio/promo_trilha.wav
+node tools/render_promo.js stills out/stills/promo 3 7.2 13.8 # conferência
+node tools/render_promo.js final out/frames_promo 30 8        # 8 subquadros por quadro (obturador de 180°)
+# master: ganho linear e limitador com sobreamostragem (−14 LUFS, pico real abaixo de −1,5 dBTP)
+ffmpeg -i audio/promo_trilha.wav -af "volume=7.2dB,aresample=192000,alimiter=limit=0.78:attack=1:release=80:level=disabled,aresample=48000" -c:a pcm_s24le audio/promo_master.wav
+# encode: H.264 yuv420p BT.709 + AAC 48 kHz
+(cd out/frames_promo && ls seg_*.mkv | sed "s/^/file '/; s/$/'/" > lista.txt)
+ffmpeg -f concat -safe 0 -i out/frames_promo/lista.txt -i audio/promo_master.wav -map 0:v -map 1:a \
+  -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -c:v libx264 -preset slow -crf 16 -profile:v high \
+  -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -c:a aac -b:a 192k -ar 48000 \
+  -movflags +faststart out/worksold_promo_9x16_v1.mp4
+```
+
+## Filme de 43 s (identidade anterior)
+
 Filme de 43 s em duas versões — 16:9 (1920×1080) e 9:16 para Reels (1080×1920) — com narração em português, cenas 3D em tempo real e os sites do portfólio
 (Lucindo Café e Doceria, Sensuale Cosméticos, ProGym Fitness) exibidos em celulares 3D.
 
