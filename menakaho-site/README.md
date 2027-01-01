@@ -60,9 +60,15 @@ Com Playwright e Chromium instalados, o script confere:
 - CLS e tarefas longas com CPU 4x mais lenta;
 - a página 404.
 
-## Publicação (ainda não feita)
+## Publicação
 
-Qualquer hospedagem de arquivos estáticos serve (Netlify, Vercel, Cloudflare Pages ou a hospedagem do cliente). Antes de apontar o domínio:
+**Prévia no ar:** https://vinicola-menakaho.vercel.app. É o projeto `vinicola-menakaho` na Vercel, publicado a partir deste repositório com a pasta raiz `menakaho-site`.
+
+- O `vercel.json` envia `X-Robots-Tag: noindex`, para a prévia ficar fora do Google enquanto houver itens a confirmar. Remova esse cabeçalho quando o site for para o domínio da vinícola.
+- As tags `og:url` e `og:image` apontam para a prévia, para que o link mostre a imagem ao ser compartilhado no WhatsApp.
+- O `.vercelignore` tira `tools/` e o README da publicação.
+
+Antes de apontar o domínio:
 
 1. **Loja virtual:** a loja fica no Wix, em `menakaho.com.br/loja-virtual-1`. Se o domínio principal sair do Wix, esse link para de funcionar. Mantenha a loja num subdomínio (ex.: `loja.menakaho.com.br`) e atualize os links, ou migre a loja.
 2. **Redirecionamentos 301** das páginas antigas do Wix para as âncoras novas:
@@ -77,7 +83,7 @@ Qualquer hospedagem de arquivos estáticos serve (Netlify, Vercel, Cloudflare Pa
    | `/clubedevinhosmk` | `/#clube` |
    | páginas de linhas de vinho | `/#vinhos` |
 
-3. **Domínio:** se o domínio final não for `https://www.menakaho.com.br/`, troque a URL na canônica, nas tags `og:`, no JSON-LD, no `robots.txt` e no `sitemap.xml`.
+3. **Domínio:** a canônica, o JSON-LD, o `robots.txt` e o `sitemap.xml` já usam `https://www.menakaho.com.br/`. Ao mudar o domínio, troque também as tags `og:` (hoje na prévia) e remova o `noindex` do `vercel.json`.
 4. **Perfil da Empresa no Google:** confira se nome, endereço e telefone são idênticos aos do site.
 
 ## O que falta confirmar com a vinícola
