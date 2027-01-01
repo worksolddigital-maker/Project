@@ -42,6 +42,25 @@ tools/verificar.js  testes com Playwright
 - **Links de WhatsApp:** seguem o formato `https://wa.me/55DDDNUMERO?text=` com a mensagem codificada. Agendamentos usam (54) 98163-0134 e o comercial usa (54) 98131-0097.
 - **Fotos:** gere as mesmas larguras do `srcset` (ex.: `fachada-640.webp`, `-1024`, `-1600`) e mantenha `width`, `height` e `alt`.
 
+## Movimento
+
+| Onde | O que acontece | Como é feito |
+|---|---|---|
+| Abertura | A foto sai do escuro com um recuo lento de câmera. O título entra palavra a palavra, do desfocado para o nítido, e depois vêm o texto, os botões e os três anos. Ao rolar, a foto desce mais devagar e escurece, e o texto sobe e some. | Só CSS (palavras já separadas no HTML) e linha do tempo de rolagem |
+| Cabeçalho | Some ao descer e volta ao subir. Um fio dourado na base mostra o progresso da leitura. | `site.js` (rolagem passiva com `requestAnimationFrame`) e `animation-timeline: scroll()` |
+| Títulos das seções | Entram palavra a palavra, com o texto de apoio logo depois. Leitores de tela recebem o título inteiro pelo `aria-label`. | `site.js` separa as palavras; classe `titulo-anim` |
+| Fotos | Uma cortina na cor da seção se recolhe enquanto a imagem recua. Depois, a foto desliza dentro da moldura conforme a rolagem. Na hospedaria, a cortina abre de lado. No casarão, a foto menor chega por cima. | `data-cortina` e `animation-timeline: view()` |
+| Carta, formatos, ficha, benefícios, distâncias, contatos, dúvidas e rodapé | Itens em cascata, com as linhas douradas se desenhando. | `data-revelar` e `data-escalonar` |
+| História | A videira cresce com a rolagem, as folhas brotam e a frase principal sobe devagar. | `view-timeline` e `data-revelar` |
+| Vinhos | As garrafas sobem em fila e assentam com uma leve mola; com o mouse, a garrafa se ergue. | `data-prateleira` |
+| Botões, menu e dúvidas | Varredura de luz nos botões cheios, menu do celular com entrada e saída, resposta das dúvidas descendo suave. | CSS |
+
+- **Regras:** anima só `transform`, `opacity`, `translate`, `scale` e um desfoque curto nos títulos. Nada de animação contínua nem de prender a rolagem.
+- **Movimento reduzido:** com essa preferência ligada no aparelho, tudo aparece parado e sem deslocamento.
+- **Sem JavaScript:** a abertura ainda anima (é só CSS) e todo o conteúdo fica visível.
+- **Navegadores sem `animation-timeline`:** as fotos ficam paradas na moldura e o resto funciona igual.
+- **Ajustes:** as curvas ficam em `--entrar`, `--sair`, `--chegada`, `--ida-volta` e `--mola`, no topo do `site.css`. As durações estão em cada bloco.
+
 ## Testes
 
 ```bash
@@ -56,6 +75,8 @@ Com Playwright e Chromium instalados, o script confere:
 - `rel=noopener` nos links externos;
 - alvos de toque;
 - menu do celular (foco e tecla Esc);
+- se tudo o que anima termina visível depois da rolagem, e se os títulos animados mantêm o texto para leitores de tela;
+- cabeçalho que sai ao descer e volta ao subir;
 - movimento reduzido e o site sem JavaScript;
 - CLS e tarefas longas com CPU 4x mais lenta;
 - a página 404.

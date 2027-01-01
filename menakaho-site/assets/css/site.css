@@ -39,6 +39,9 @@
 
   --entrar: cubic-bezier(0.22, 1, 0.36, 1);
   --sair: cubic-bezier(0.55, 0, 1, 0.45);
+  --chegada: cubic-bezier(0.16, 1, 0.3, 1);
+  --ida-volta: cubic-bezier(0.83, 0, 0.17, 1);
+  --mola: cubic-bezier(0.34, 1.45, 0.64, 1);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -89,8 +92,9 @@ p { text-wrap: pretty; }
 @media (hover: hover) and (pointer: fine) { .link:hover { text-decoration-thickness: 2px; } }
 
 /* Cabeçalho. Sem JS ele rola junto com a página e a navegação fica visível. */
-.topo { position: absolute; top: 0; left: 0; right: 0; z-index: 50; color: var(--claro); transition: background-color 250ms var(--entrar), box-shadow 250ms var(--entrar); }
+.topo { position: absolute; top: 0; left: 0; right: 0; z-index: 50; color: var(--claro); transition: background-color 250ms var(--entrar), box-shadow 250ms var(--entrar), transform 380ms var(--entrar); }
 .js .topo { position: fixed; }
+.topo.is-oculto { transform: translateY(-101%); transition-timing-function: var(--entrar), var(--entrar), var(--sair); transition-duration: 250ms, 250ms, 260ms; }
 .topo::before {
   content: ""; position: absolute; inset: 0 0 -60% 0; z-index: -1; pointer-events: none;
   background: linear-gradient(to bottom, rgba(18, 16, 14, 0.72), rgba(18, 16, 14, 0));
@@ -120,14 +124,24 @@ p { text-wrap: pretty; }
 /* Menu no celular */
 .menu { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0 var(--pad) 32px; border: 0; background: var(--basalto); color: var(--claro); }
 .menu::backdrop { background: rgba(0, 0, 0, 0.5); }
-.menu[open] { display: flex; flex-direction: column; animation: menu-entra 320ms var(--entrar); }
+.menu[open] { display: flex; flex-direction: column; }
 .menu__topo { display: flex; align-items: center; justify-content: space-between; min-height: var(--topo); }
 .menu__topo img { height: 38px; width: auto; }
 .menu__fechar { display: inline-grid; place-items: center; width: 48px; height: 48px; background: transparent; border: 1px solid rgba(239, 233, 221, 0.35); border-radius: 2px; }
 .menu nav { display: flex; flex-direction: column; margin: 16px 0 32px; }
 .menu nav a { display: block; padding: 12px 0; font: 500 1.9rem/1.2 var(--serif); text-decoration: none; border-bottom: 1px solid rgba(214, 180, 105, 0.16); }
 .menu .btn { margin-top: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .menu[open] { animation: menu-entra 320ms var(--entrar); }
+  .menu[open]::backdrop { animation: aparece-so 320ms var(--entrar); }
+  .menu[open] nav a { animation: menu-link 520ms var(--entrar) both; animation-delay: calc(80ms + var(--i, 0) * 45ms); }
+  .menu[open] .btn { animation: aparece 520ms var(--entrar) 420ms both; }
+  .menu.is-fechando { animation: menu-sai 220ms var(--sair) both; }
+}
 @keyframes menu-entra { from { opacity: 0; transform: translateY(12px); } }
+@keyframes menu-link { from { opacity: 0; transform: translateY(18px); } }
+@keyframes menu-sai { to { opacity: 0; transform: translateY(10px); } }
+@keyframes aparece-so { from { opacity: 0; } }
 
 /* Abertura */
 .hero { position: relative; isolation: isolate; display: grid; grid-template-rows: 1fr auto; min-height: 100vh; min-height: 100svh; color: var(--claro); background: var(--basalto); overflow: hidden; }
@@ -143,8 +157,8 @@ p { text-wrap: pretty; }
 .hero__conteudo > .hero__titulo { max-width: 15.5em; }
 .hero__lugar { font: 500 0.78rem/1.4 var(--sans); letter-spacing: 0.22em; text-transform: uppercase; color: var(--ouro); }
 .hero__titulo { margin: 0.45em 0 0.4em; font-size: var(--t-h1); line-height: 1.02; color: #f6f1e7; }
-.hero__titulo .linha { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
-.hero__titulo .linha > span { display: block; }
+.hero__titulo .linha { display: block; }
+.hero__titulo .p { display: inline-block; }
 .hero__texto { max-width: 36rem; font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem); color: rgba(239, 233, 221, 0.88); }
 .hero__fatos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding-top: 20px; padding-bottom: 28px; position: relative; }
 .hero__fatos::before { content: ""; position: absolute; top: 0; left: var(--pad); right: var(--pad); height: 1px; background: rgba(214, 180, 105, 0.35); }
@@ -153,19 +167,39 @@ p { text-wrap: pretty; }
 @media (max-width: 559px) { .hero .acoes .btn { width: 100%; } .hero__lugar { letter-spacing: 0.12em; } }
 .nowrap { white-space: nowrap; }
 
+/* Abertura em movimento. Só CSS: roda e termina visível mesmo sem JS.
+   A foto sai do escuro com um recuo lento de câmera, o título entra palavra a palavra,
+   do desfocado para o nítido, e o resto segue em cascata. */
 @media (prefers-reduced-motion: no-preference) {
-  .hero__foto { animation: foto-assenta 1100ms var(--entrar) both; }
-  .hero__titulo .linha > span { animation: linha-sobe 820ms var(--entrar) both; }
-  .hero__titulo .linha:nth-child(1) > span { animation-delay: 120ms; }
-  .hero__titulo .linha:nth-child(2) > span { animation-delay: 200ms; }
-  .hero__lugar { animation: aparece 600ms var(--entrar) both; }
-  .hero__texto { animation: aparece 600ms var(--entrar) 380ms both; }
-  .hero .acoes { animation: aparece 600ms var(--entrar) 470ms both; }
-  .hero__fatos { animation: aparece 600ms var(--entrar) 560ms both; }
+  .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--basalto); pointer-events: none; animation: cortina-some 1300ms var(--chegada) both; }
+  .hero__foto { animation: camera-recua 2400ms var(--chegada) both; }
+  .hero__lugar { animation: risco-revela 900ms var(--chegada) 80ms both; }
+  .hero__titulo .p { animation: palavra 900ms var(--chegada) both; animation-delay: calc(160ms + var(--i, 0) * 55ms); }
+  .hero__texto { animation: aparece 700ms var(--entrar) 620ms both; }
+  .hero .acoes { animation: aparece 700ms var(--entrar) 720ms both; }
+  .hero__fatos::before { transform-origin: 0 50%; animation: risca 1100ms var(--chegada) 700ms both; }
+  .hero__fatos > div { animation: aparece 700ms var(--entrar) both; }
+  .hero__fatos > div:nth-child(1) { animation-delay: 820ms; }
+  .hero__fatos > div:nth-child(2) { animation-delay: 900ms; }
+  .hero__fatos > div:nth-child(3) { animation-delay: 980ms; }
 }
-@keyframes foto-assenta { from { transform: scale(1.05); } }
-@keyframes linha-sobe { from { transform: translateY(106%); } }
+@keyframes cortina-some { from { opacity: 0.84; } to { opacity: 0; } }
+@keyframes camera-recua { from { scale: 1.14; } }
+@keyframes risco-revela { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes palavra { from { opacity: 0; transform: translateY(0.32em); filter: blur(12px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes risca { from { transform: scaleX(0); } }
 @keyframes aparece { from { opacity: 0; transform: translateY(10px); } }
+
+/* Ao rolar, a foto desce mais devagar que o texto e escurece: profundidade sem prender a rolagem. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero { view-timeline: --hero block; }
+    .hero__foto { animation: camera-recua 2400ms var(--chegada) both, hero-foto-sai linear both; animation-timeline: auto, --hero; animation-range: normal, exit 0% exit 100%; }
+    .hero__conteudo { animation: hero-texto-sai linear both; animation-timeline: --hero; animation-range: exit 0% exit 65%; }
+  }
+}
+@keyframes hero-foto-sai { to { translate: 0 22%; opacity: 0.35; } }
+@keyframes hero-texto-sai { to { translate: 0 -72px; opacity: 0; } }
 
 /* Seções */
 .sec { padding-block: var(--sec); }
@@ -202,8 +236,11 @@ p { text-wrap: pretty; }
 .carta__rodape { margin-top: 32px; padding-top: 24px; border-top: 1px solid rgba(35, 32, 28, 0.2); font-size: 0.95rem; color: var(--tinta-2); }
 .carta__rodape p + p { margin-top: 10px; }
 @media (prefers-reduced-motion: no-preference) {
-  .js .item::before { transform: scaleX(0); transition: transform 760ms var(--entrar); }
-  .js .item > * { opacity: 0; transform: translateY(10px); transition: opacity 520ms var(--entrar) 120ms, transform 620ms var(--entrar) 120ms; }
+  .js .item { --atraso: calc(var(--i, 0) * 70ms); }
+  .js .item::before { transform: scaleX(0); transition: transform 900ms var(--chegada) var(--atraso); }
+  .js .item > * { opacity: 0; transform: translateY(12px); transition: opacity 520ms var(--entrar) calc(var(--atraso) + 140ms), transform 700ms var(--chegada) calc(var(--atraso) + 140ms); }
+  .js .item > .item__desc { transition-delay: calc(var(--atraso) + 220ms); }
+  .js .item > .item__acao { transition-delay: calc(var(--atraso) + 300ms); }
   .js .item.is-in::before { transform: none; }
   .js .item.is-in > * { opacity: 1; transform: none; }
 }
@@ -243,7 +280,8 @@ p { text-wrap: pretty; }
 .sec--veneziana .sec-cabeca p { color: rgba(236, 230, 217, 0.86); }
 .formatos { display: grid; gap: 32px; margin-top: clamp(56px, 7vw, 88px); }
 @media (min-width: 768px) { .formatos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; } }
-.formatos li { padding-top: 20px; border-top: 1px solid rgba(214, 180, 105, 0.45); }
+.formatos li { position: relative; padding-top: 20px; }
+.formatos li::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: rgba(214, 180, 105, 0.45); transform-origin: 0 50%; }
 .formatos h3 { font-size: var(--t-h3); color: #f6f1e7; }
 .formatos p { margin-top: 10px; color: rgba(236, 230, 217, 0.84); }
 .casarao { display: grid; gap: 40px; margin-top: clamp(80px, 10vw, 140px); }
@@ -278,13 +316,15 @@ p { text-wrap: pretty; }
   .garrafa { flex: 0 0 44%; scroll-snap-align: center; padding-bottom: 8px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .js .prateleira .garrafa img { opacity: 0; transform: translateY(28px); transition: opacity 600ms var(--entrar), transform 800ms var(--entrar); }
-  .js .prateleira.is-in .garrafa img { opacity: 1; transform: none; }
-  .js .prateleira .garrafa:nth-child(2) img { transition-delay: 70ms; }
-  .js .prateleira .garrafa:nth-child(3) img { transition-delay: 140ms; }
-  .js .prateleira .garrafa:nth-child(4) img { transition-delay: 210ms; }
-  .js .prateleira .garrafa:nth-child(5) img { transition-delay: 280ms; }
-  .js .prateleira .garrafa:nth-child(6) img { transition-delay: 350ms; }
+  /* As garrafas sobem em fila e assentam com uma leve mola; o nome vem logo depois. */
+  .js .prateleira .garrafa { --atraso: calc(var(--i, 0) * 80ms); }
+  .js .prateleira .garrafa img { opacity: 0; transform: translateY(48px); transition: opacity 600ms var(--entrar) var(--atraso), transform 1000ms var(--mola) var(--atraso), translate 420ms var(--chegada); }
+  .js .prateleira .garrafa p { opacity: 0; transform: translateY(10px); transition: opacity 500ms var(--entrar) calc(var(--atraso) + 260ms), transform 600ms var(--chegada) calc(var(--atraso) + 260ms); }
+  .js .prateleira.is-in .garrafa img, .js .prateleira.is-in .garrafa p { opacity: 1; transform: none; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .garrafa img { transition: translate 420ms var(--chegada); }
+  .garrafa:hover img { translate: 0 -12px; }
 }
 .loja { display: grid; gap: 32px; margin-top: 64px; padding-top: 40px; border-top: 1px solid rgba(214, 180, 105, 0.18); }
 @media (min-width: 900px) { .loja { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; align-items: center; } }
@@ -372,3 +412,91 @@ p { text-wrap: pretty; }
 
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 .sem-dialog .topo__nav { display: flex; }
+
+/* ===== Movimento das seções =====
+   Uma linguagem só para os títulos (palavra a palavra, do desfocado para o nítido) e um
+   tratamento próprio para cada bloco. Os estados ocultos só valem com a classe "js" e
+   sem pedido de movimento reduzido; todo o resto anima só transform, opacity e filtro curto. */
+
+/* Progresso de leitura: um fio dourado na base do cabeçalho, ligado à rolagem. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .topo::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, var(--ouro-escuro), var(--ouro) 60%, var(--ouro-claro)); transform-origin: 0 50%; opacity: 0; transition: opacity 250ms var(--entrar); animation: progresso linear both; animation-timeline: scroll(root); pointer-events: none; }
+    .topo.is-solido::after { opacity: 1; }
+  }
+}
+@keyframes progresso { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Botões cheios: uma varredura de luz ao passar o mouse e resposta imediata ao toque. */
+.btn:active { transform: scale(0.97); transition-duration: 80ms; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .btn--ouro, .btn--vinho { position: relative; overflow: hidden; isolation: isolate; }
+  .btn--ouro::after, .btn--vinho::after {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 55%; z-index: -1; pointer-events: none;
+    background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.42) 50%, transparent 100%);
+    transform: translateX(-130%) skewX(-18deg);
+  }
+  .btn--vinho::after { background: linear-gradient(100deg, transparent 0%, rgba(230, 203, 141, 0.32) 50%, transparent 100%); }
+  .btn--ouro:hover::after, .btn--vinho:hover::after { transform: translateX(260%) skewX(-18deg); transition: transform 820ms var(--chegada); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Títulos: palavras separadas pelo script, com um atraso calculado para cada uma. */
+  .js .titulo-anim .p { display: inline-block; opacity: 0; transform: translateY(0.3em); filter: blur(10px); transition: opacity 650ms var(--entrar), transform 900ms var(--chegada), filter 750ms var(--entrar); transition-delay: var(--d, 0ms); }
+  .js .titulo-anim.is-in .p { opacity: 1; transform: none; filter: none; }
+
+  /* Texto que acompanha o título: entra um instante depois dele. */
+  .js [data-surgir] { opacity: 0; transform: translateY(16px); transition: opacity 700ms var(--entrar) var(--d, 220ms), transform 900ms var(--chegada) var(--d, 220ms); }
+  .js [data-surgir].is-in { opacity: 1; transform: none; }
+
+  /* Listas em cascata: formatos, ficha da hospedaria, benefícios, distâncias, contatos, dúvidas, rodapé. */
+  .js [data-escalonar]:not(table) > *, .js table[data-escalonar] tr { opacity: 0; transform: translateY(16px); transition: opacity 600ms var(--entrar), transform 800ms var(--chegada); transition-delay: calc(var(--i, 0) * 70ms + 80ms); }
+  .js [data-escalonar].is-in:not(table) > *, .js table[data-escalonar].is-in tr { opacity: 1; transform: none; }
+  .js .formatos li::before { transform: scaleX(0); transition: transform 1000ms var(--chegada); transition-delay: calc(var(--i, 0) * 90ms); }
+  .js .formatos.is-in li::before { transform: none; }
+  .js .beneficios li::before { transform: rotate(45deg) scale(0); transition: transform 600ms var(--mola); transition-delay: calc(var(--i, 0) * 70ms + 260ms); }
+  .js .beneficios.is-in li::before { transform: rotate(45deg) scale(1); }
+
+  /* Fotos: uma cortina na cor da seção se recolhe enquanto a câmera recua sobre a imagem. */
+  .js [data-cortina] { position: relative; overflow: hidden; }
+  .js [data-cortina]::after { content: ""; position: absolute; inset: -1px; z-index: 2; pointer-events: none; background: var(--cortina, var(--basalto)); transform-origin: 50% 0%; transition: transform 1150ms var(--ida-volta); }
+  .js [data-cortina="lado"]::after { transform-origin: 100% 50%; }
+  .js [data-cortina].is-in::after { transform: scaleY(0); }
+  .js [data-cortina="lado"].is-in::after { transform: scaleX(0); }
+  .js [data-cortina] img { scale: 1.2; transition: scale 1800ms var(--chegada) 120ms; }
+  .js [data-cortina].is-in img { scale: var(--escala-final, 1); }
+  .js .sec--rotulo [data-cortina] { --cortina: var(--rotulo); }
+  .js .sec--veneziana [data-cortina] { --cortina: var(--veneziana); }
+  .js .sec--vinho [data-cortina] { --cortina: var(--vinho-fundo); }
+  /* No casarão, as duas fotos ficam soltas: a maior é revelada e a menor chega depois, por cima. */
+  .js .casarao__fotos[data-cortina] { overflow: visible; }
+  .js .casarao__fotos[data-cortina] img { scale: 1; }
+  .js .casarao__foto-b { opacity: 0; transform: translateY(40px); transition: opacity 700ms var(--entrar) 650ms, transform 1000ms var(--chegada) 650ms; }
+  .js .casarao__fotos.is-in .casarao__foto-b { opacity: 1; transform: none; }
+
+  /* Dúvidas: a resposta desce suave ao abrir. */
+  .duvidas details[open] > p { animation: resposta 420ms var(--entrar); }
+  .duvidas summary { transition: color 180ms var(--entrar); }
+
+  /* Cupom: a borda tracejada acende quando o código é copiado. */
+  .cupom { transition: border-color 300ms var(--entrar), background-color 300ms var(--entrar); }
+  .cupom.is-copiado { border-color: var(--ouro); background-color: rgba(214, 180, 105, 0.08); }
+}
+@media (hover: hover) and (pointer: fine) { .duvidas summary:hover { color: var(--vinho); } }
+@keyframes resposta { from { opacity: 0; transform: translateY(-8px); } }
+
+/* Câmera ligada à rolagem: cada foto desliza dentro da moldura, com folga de escala para não abrir bordas. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-cortina]:not(.casarao__fotos) { --escala-final: 1.1; overflow: hidden; }
+    [data-cortina]:not(.casarao__fotos) img { scale: var(--escala-final); animation: paralaxe-v linear both; animation-timeline: view(); }
+    .js [data-cortina]:not(.is-in):not(.casarao__fotos) img { scale: 1.2; }
+    .visite__foto img { animation-name: paralaxe-h; }
+    .casarao__foto-b { animation: paralaxe-camada linear both; animation-timeline: view(); }
+    .historia__frase { animation: frase-respira linear both; animation-timeline: view(); animation-range: entry 0% cover 50%; }
+  }
+}
+@keyframes paralaxe-v { from { translate: 0 -4.5%; } to { translate: 0 4.5%; } }
+@keyframes paralaxe-h { from { translate: -4% 0; } to { translate: 4% 0; } }
+@keyframes paralaxe-camada { from { translate: 0 36px; } to { translate: 0 -36px; } }
+@keyframes frase-respira { from { translate: 0 40px; } to { translate: 0 0; } }

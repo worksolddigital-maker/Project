@@ -29,7 +29,7 @@ async function rolar(page) {
       scrollTo(0, y);
       await new Promise((r) => setTimeout(r, 120));
     }
-    await new Promise((r) => setTimeout(r, 900));
+    await new Promise((r) => setTimeout(r, 1600));
     scrollTo(0, 0);
     await new Promise((r) => setTimeout(r, 300));
   });
@@ -67,7 +67,9 @@ async function rolar(page) {
         imgsQuebradas: [...document.images].filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.src),
         ancorasQuebradas: [...document.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute('href').slice(1)).filter((h) => h && !ids.has(h)),
         semNoopener: [...document.querySelectorAll('a[target="_blank"]')].filter((a) => !/noopener/.test(a.rel)).length,
-        ocultos: [...document.querySelectorAll('[data-revelar], .garrafa img')].filter((e) => !visivel(e) || getComputedStyle(e).opacity < 0.99).length,
+        ocultos: [...document.querySelectorAll('[data-revelar], .garrafa img, .garrafa p, [data-surgir], [data-escalonar]:not(table) > *, table[data-escalonar] tr, .titulo-anim .p, .hero__titulo .p')].filter((e) => !visivel(e) || getComputedStyle(e).opacity < 0.99).length,
+        cortinas: [...document.querySelectorAll('[data-cortina]')].filter((e) => !e.classList.contains('is-in')).length,
+        titulosSemNome: [...document.querySelectorAll('.titulo-anim')].filter((h) => h.getAttribute('aria-label') !== h.textContent.trim().replace(/\s+/g, ' ')).length,
         alvosPequenos: [...document.querySelectorAll('a, button, summary')].filter((e) => {
           const r = e.getBoundingClientRect(); const s = getComputedStyle(e);
           return r.width > 0 && s.display !== 'none' && s.visibility !== 'hidden' && !e.closest('p') && (r.height < 40 || r.width < 40);
@@ -79,7 +81,8 @@ async function rolar(page) {
     ok(d.lateral <= 0, `${largura}px: sem rolagem lateral (excesso ${d.lateral}px)`);
     ok(erros.length === 0, `${largura}px: console e rede sem erros ${erros.length ? JSON.stringify(erros.slice(0, 4)) : ''}`);
     ok(d.imgsQuebradas.length === 0, `${largura}px: imagens carregadas ${d.imgsQuebradas.join(', ')}`);
-    ok(d.ocultos === 0, `${largura}px: nada ficou oculto depois da rolagem (${d.ocultos})`);
+    ok(d.ocultos === 0 && d.cortinas === 0, `${largura}px: nada ficou oculto depois da rolagem (${d.ocultos} textos, ${d.cortinas} fotos cobertas)`);
+    ok(d.titulosSemNome === 0, `${largura}px: títulos animados mantêm o texto inteiro para leitores de tela (${d.titulosSemNome} divergentes)`);
     ok(d.alvosPequenos.length === 0, `${largura}px: alvos de toque com 40 px ou mais ${d.alvosPequenos.length ? JSON.stringify(d.alvosPequenos.slice(0, 6)) : ''}`);
     if (largura === 1440) {
       ok(d.h1 === 1, `um único h1 (${d.h1})`);
@@ -87,6 +90,18 @@ async function rolar(page) {
       ok(d.ancorasQuebradas.length === 0, `âncoras internas válidas ${d.ancorasQuebradas.join(', ')}`);
       ok(d.semNoopener === 0, `links externos com rel=noopener (${d.semNoopener} sem)`);
       ok(d.titulo <= 60 && d.descricao <= 160, `título ${d.titulo} e descrição ${d.descricao} caracteres`);
+      const cab = await page.evaluate(async () => {
+        const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+        const topo = document.querySelector('[data-topo]');
+        scrollTo(0, innerHeight * 2); await espera(300);
+        scrollTo(0, innerHeight * 2 + 400); await espera(400);
+        const desceu = topo.classList.contains('is-oculto');
+        scrollTo(0, innerHeight * 2 + 100); await espera(400);
+        const subiu = !topo.classList.contains('is-oculto');
+        scrollTo(0, 0); await espera(300);
+        return { desceu, subiu };
+      });
+      ok(cab.desceu && cab.subiu, `cabeçalho sai ao descer (${cab.desceu}) e volta ao subir (${cab.subiu})`);
     }
     await page.screenshot({ path: path.join(SAIDA, `pagina-${largura}.png`), fullPage: true });
     if (largura === 360) {
@@ -95,7 +110,7 @@ async function rolar(page) {
       const foco = await page.evaluate(() => !!document.activeElement.closest('#menu'));
       await page.screenshot({ path: path.join(SAIDA, 'menu-360.png') });
       await page.keyboard.press('Escape');
-      await page.waitForTimeout(200);
+      await page.waitForTimeout(500);
       const fechou = await page.evaluate(() => !document.getElementById('menu').open && document.activeElement.matches('[data-abrir-menu]'));
       ok(foco && fechou, `menu móvel: foco entra ao abrir (${foco}), Esc fecha e devolve o foco (${fechou})`);
     }
@@ -107,8 +122,8 @@ async function rolar(page) {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     const page = await ctx.newPage();
     await page.goto(BASE, { waitUntil: 'networkidle' });
-    const n = await page.evaluate(() => [...document.querySelectorAll('[data-revelar], [data-revelar] > *, .garrafa img, .hero__titulo .linha > span')]
-      .filter((e) => getComputedStyle(e).opacity < 0.99 || getComputedStyle(e).transform !== 'none').length);
+    const n = await page.evaluate(() => [...document.querySelectorAll('[data-revelar], [data-revelar] > *, [data-revelar], .garrafa img, .garrafa p, [data-surgir], [data-escalonar]:not(table) > *, table[data-escalonar] tr, .titulo-anim .p, .hero__titulo .p, [data-cortina] img')]
+      .filter((e) => { const s = getComputedStyle(e); return s.opacity < 0.99 || s.transform !== 'none' || s.scale !== 'none' || s.filter !== 'none'; }).length);
     const anims = await page.evaluate(() => document.getAnimations().length);
     ok(n === 0 && anims === 0, `movimento reduzido: nada oculto ou deslocado (${n}), nenhuma animação ativa (${anims})`);
     await ctx.close();
