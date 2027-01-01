@@ -165,6 +165,18 @@ O usuário autorizou o uso de agentes neste projeto. O Claude da sessão princip
 - **Autonomia padrão "assistida"** (escada do FounderOS): os agentes executam, o Diretor revisa e o usuário aprova o que sai. Agentes escrevem rascunhos, nunca enviam nem publicam.
 - **Pastas de trabalho dos agentes:** `worksold-video/out/stills/` e `worksold-video/out/qc/`, ignoradas pelo git.
 
+## 13. Sites e economia de tokens
+
+- **Sites:** qualquer trabalho de site, landing page, web app, animação de site ou desenvolvimento web começa carregando a skill única `sites-pro` (`.claude/skills/sites-pro/SKILL.md`).
+- **Economia de tokens, em toda tarefa:**
+  - procure com Grep antes de abrir arquivos e leia só os trechos necessários;
+  - saída de comandos curta;
+  - Edit em vez de reescrever arquivos;
+  - capturas de conferência em escala 1;
+  - respostas curtas;
+  - delegar a agentes só quando compensa.
+- A lista completa está na seção 0 da skill.
+
 ## PRINCÍPIO FINAL
 
 Trate cada edição como uma produção audiovisual profissional. Tome decisões técnicas com critério, preserve a intenção do usuário, confira o resultado real e nunca sacrifique clareza, autenticidade ou confiabilidade em troca de efeitos visuais.
