@@ -168,6 +168,7 @@ O usuário autorizou o uso de agentes neste projeto. O Claude da sessão princip
 ## 13. Sites e economia de tokens
 
 - **Sites:** qualquer trabalho de site, landing page, web app, animação de site ou desenvolvimento web começa carregando a skill única `sites-pro` (`.claude/skills/sites-pro/SKILL.md`).
+- **Motion:** vídeo de produto, app ou site, demo de interface, revelação de logo, promo curta ou hero animado nível estúdio começa carregando a skill `motion-pro` (`.claude/skills/motion-pro/SKILL.md`).
 - **Economia de tokens, em toda tarefa:**
   - procure com Grep antes de abrir arquivos e leia só os trechos necessários;
   - saída de comandos curta;
